@@ -1,0 +1,2979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sangguniang Bayan of Sablayan | Official Legislative Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[#f4f7fb] text-slate-800 font-sans antialiased flex flex-col min-h-screen">
+
+<!-- TOP UTILITY BAR (ADMIN ACCESS) -->
+  <div class="bg-[#082240] text-blue-100 text-xs py-1.5 px-4 sm:px-6 border-b border-blue-900">
+    <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+      <span class="truncate max-w-[210px] sm:max-w-none">Republic of the Philippines • Province of Occidental Mindoro • Municipality of Sablayan</span>
+      <div class="flex items-center gap-3 shrink-0">
+        <span id="adminBadge" class="hidden bg-amber-400 text-[#0d3562] font-bold px-2.5 py-0.5 rounded-full text-[11px]">
+          ✓ Secretariat Admin Mode
+        </span>
+        <button id="loginBtn" onclick="openLoginModal()" class="hover:text-amber-300 font-semibold transition">
+          🔒 Secretariat Login
+        </button>
+        <button id="logoutBtn" onclick="logoutAdmin()" class="hidden text-amber-300 hover:underline font-semibold">
+          Logout
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN WHITE NAVIGATION BAR (DESKTOP + MOBILE HAMBURGER MENU) -->
+  <header class="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      
+      <!-- Brand Logo & Dual Official Seals -->
+      <a href="#" onclick="switchView('home'); closeMobileMenu(); return false;" class="flex items-center gap-2.5 sm:gap-3 group shrink-0">
+        <div class="flex items-center gap-1.5">
+          <img src="https://khpwuztfmfcvlygrrzey.supabase.co/storage/v1/object/public/legislative-pdfs/seals/lgu-seal.jpg"
+               alt="Municipality of Sablayan Seal"
+               onerror="this.style.display='none'"
+               class="w-11 h-11 sm:w-14 sm:h-14 rounded-full object-contain bg-white shadow-sm" />
+          <img src="https://khpwuztfmfcvlygrrzey.supabase.co/storage/v1/object/public/legislative-pdfs/seals/sb-seal.jpg"
+               alt="Sangguniang Bayan Seal"
+               onerror="this.style.display='none'"
+               class="w-11 h-11 sm:w-14 sm:h-14 rounded-full object-contain bg-white shadow-sm" />
+        </div>
+
+        <div class="border-l-2 border-amber-400 pl-2.5 sm:pl-3 flex flex-col justify-center">
+          <div class="font-black text-[#0d3562] tracking-tight leading-none">
+            <span class="block text-xs sm:text-base leading-none">SANGGUNIANG BAYAN</span>
+            <span class="block text-xs sm:text-base leading-none -mt-0.5">OF SABLAYAN</span>
+          </div>
+          <div class="text-[10px] sm:text-[11px] font-medium text-slate-500 leading-none mt-1">Sablayan, Occidental Mindoro</div>
+        </div>
+      </a>
+
+      <!-- Mobile Hamburger Button (Visible only on Mobile & Tablet) -->
+      <button id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Toggle Menu"
+              class="lg:hidden p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-[#0d3562] focus:outline-none transition">
+        <svg id="hamburgerIcon" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <svg id="closeMenuIcon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <!-- Desktop Navigation Links (Hidden on Mobile) -->
+      <nav class="hidden lg:flex items-center gap-1.5 text-sm font-bold text-[#0d3562]">
+        <button id="nav-home" onclick="switchView('home')" class="px-4 py-2 rounded-lg bg-[#0d3562] text-white transition">
+          🏠 Home
+        </button>
+
+        <!-- About Us Dropdown -->
+        <div class="relative group">
+          <button class="px-3.5 py-2 rounded-lg hover:bg-blue-50 flex items-center gap-1 transition">
+            About Us <span class="text-[10px]">▾</span>
+          </button>
+          <div class="hidden group-hover:block absolute left-0 top-full pt-1 w-60 z-50">
+            <div class="bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 text-xs font-semibold text-slate-700 overflow-hidden">
+              <a href="#" onclick="switchView('about'); return false;" class="flex items-center gap-2.5 px-4 py-2.5 hover:bg-blue-50 hover:text-[#0d3562]">🏛️ Our Municipality</a>
+              <a href="#" onclick="switchView('sb-council'); return false;" class="flex items-center gap-2.5 px-4 py-2.5 hover:bg-blue-50 hover:text-[#0d3562]">⚖️ Sangguniang Bayan</a>
+              <a href="#" onclick="switchView('officials'); return false;" class="flex items-center gap-2.5 px-4 py-2.5 hover:bg-blue-50 hover:text-[#0d3562]">👥 SB Members</a>
+              <a href="#" onclick="switchView('contact'); return false;" class="flex items-center gap-2.5 px-4 py-2.5 hover:bg-blue-50 hover:text-[#0d3562]">📞 Contact Information</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Legislation Dropdown -->
+        <div class="relative group">
+          <button class="px-3.5 py-2 rounded-lg hover:bg-blue-50 flex items-center gap-1 transition">
+            Legislation <span class="text-[10px]">▾</span>
+          </button>
+          <div class="hidden group-hover:block absolute left-0 top-full pt-1 w-60 z-50">
+            <div class="bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 text-xs font-semibold text-slate-700 overflow-hidden">
+              <a href="#" onclick="openLegislation('ALL'); return false;" class="flex items-center gap-2.5 px-4 py-2.5 hover:bg-blue-50 hover:text-[#0d3562]">📚 All Legislative Measures</a>
+              <a href="#" onclick="openLegislation('Ordinance'); return false;" class="flex items-center gap-2.5 px-4 py-2.5 hover:bg-blue-50 hover:text-[#0d3562]">📜 Municipal Ordinances</a>
+              <a href="#" onclick="openLegislation('Resolution'); return false;" class="flex items-center gap-2.5 px-4 py-2.5 hover:bg-blue-50 hover:text-[#0d3562]">📋 Resolutions</a>
+              <a href="#" onclick="openLegislation('PDF_ONLY'); return false;" class="flex items-center gap-2.5 px-4 py-2.5 hover:bg-blue-50 hover:text-[#0d3562]">📄 Scanned PDF Archive</a>
+              <a href="#" onclick="openCalendarView(); return false;" class="flex items-center gap-2.5 px-4 py-2.5 hover:bg-blue-50 hover:text-[#0d3562]">📅 Legislative Calendar</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Committees Dropdown -->
+        <div class="relative group">
+          <button onclick="openCommitteeFilter('')" class="px-3.5 py-2 rounded-lg hover:bg-blue-50 flex items-center gap-1 transition">
+            Committees <span class="text-[10px]">▾</span>
+          </button>
+          <div class="hidden group-hover:block absolute left-0 top-full pt-1 w-64 z-50">
+            <div class="bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 text-xs font-semibold text-slate-700 overflow-hidden">
+              <a href="#" onclick="openCommitteeFilter(''); return false;" class="flex items-center gap-2.5 px-4 py-2.5 hover:bg-blue-50 hover:text-[#0d3562]">📂 All 21 Committees (2025–2028)</a>
+              <a href="#" onclick="openCommitteeFilter('Finance'); return false;" class="flex items-center gap-2.5 px-4 py-2.5 hover:bg-blue-50 hover:text-[#0d3562]">💰 Finance &amp; Appropriations</a>
+              <a href="#" onclick="openCommitteeFilter('Rules'); return false;" class="flex items-center gap-2.5 px-4 py-2.5 hover:bg-blue-50 hover:text-[#0d3562]">⚖️ Rules, Laws &amp; Ethics</a>
+              <a href="#" onclick="openCommitteeFilter('Infrastructure'); return false;" class="flex items-center gap-2.5 px-4 py-2.5 hover:bg-blue-50 hover:text-[#0d3562]">🏗️ Public Works &amp; Infrastructure</a>
+              <a href="#" onclick="openCommitteeFilter('Health'); return false;" class="flex items-center gap-2.5 px-4 py-2.5 hover:bg-blue-50 hover:text-[#0d3562]">🏥 Health &amp; Social Services</a>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="switchView('contact')" class="px-3.5 py-2 rounded-lg hover:bg-blue-50 transition">
+          Contact Us
+        </button>
+      </nav>
+
+      <!-- Desktop Header Search Pill -->
+      <form onsubmit="handleHeaderSearch(event)" class="hidden xl:flex items-center bg-slate-50 border border-slate-200 rounded-full px-4 py-1.5 w-60 focus-within:ring-2 focus-within:ring-[#0d3562]">
+        <input type="text" id="headerSearchInput" placeholder="Search..." class="bg-transparent text-xs w-full focus:outline-none text-slate-700" />
+        <button type="submit" class="text-[#0d3562] font-bold text-xs pl-2">🔍</button>
+      </form>
+    </div>
+
+    <!-- MOBILE COLLAPSIBLE MENU DRAWER -->
+    <div id="mobileMenuDrawer" class="hidden lg:hidden bg-white border-t border-slate-200 px-5 py-4 space-y-3 shadow-xl max-h-[82vh] overflow-y-auto">
+      <!-- Mobile Search -->
+      <form onsubmit="handleMobileSearch(event)" class="flex items-center bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2">
+        <input type="text" id="mobileSearchInput" placeholder="Search ordinances, resolutions..." class="bg-transparent text-xs w-full focus:outline-none text-slate-700" />
+        <button type="submit" class="text-[#0d3562] font-bold text-xs pl-2">🔍</button>
+      </form>
+
+      <!-- Home -->
+      <button onclick="switchView('home'); closeMobileMenu();" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-[#0d3562] text-white font-bold text-sm">
+        🏠 Home
+      </button>
+
+      <!-- About Us Accordion -->
+      <details class="group border border-slate-200 rounded-xl overflow-hidden">
+        <summary class="cursor-pointer list-none px-3.5 py-2.5 font-bold text-sm text-[#0d3562] bg-slate-50/70 flex items-center justify-between">
+          <span>About Us</span>
+          <span class="text-xs transition group-open:rotate-180">▾</span>
+        </summary>
+        <div class="divide-y divide-slate-100 text-xs font-semibold text-slate-700 bg-white">
+          <a href="#" onclick="switchView('about'); closeMobileMenu(); return false;" class="block px-4 py-2.5 hover:bg-blue-50">🏛️ Our Municipality</a>
+          <a href="#" onclick="switchView('sb-council'); closeMobileMenu(); return false;" class="block px-4 py-2.5 hover:bg-blue-50">⚖️ Sangguniang Bayan</a>
+          <a href="#" onclick="switchView('officials'); closeMobileMenu(); return false;" class="block px-4 py-2.5 hover:bg-blue-50">👥 SB Members</a>
+          <a href="#" onclick="switchView('contact'); closeMobileMenu(); return false;" class="block px-4 py-2.5 hover:bg-blue-50">📞 Contact Information</a>
+        </div>
+      </details>
+
+      <!-- Legislation Accordion -->
+      <details class="group border border-slate-200 rounded-xl overflow-hidden">
+        <summary class="cursor-pointer list-none px-3.5 py-2.5 font-bold text-sm text-[#0d3562] bg-slate-50/70 flex items-center justify-between">
+          <span>Legislation</span>
+          <span class="text-xs transition group-open:rotate-180">▾</span>
+        </summary>
+        <div class="divide-y divide-slate-100 text-xs font-semibold text-slate-700 bg-white">
+          <a href="#" onclick="openLegislation('ALL'); closeMobileMenu(); return false;" class="block px-4 py-2.5 hover:bg-blue-50">📚 All Legislative Measures</a>
+          <a href="#" onclick="openLegislation('Ordinance'); closeMobileMenu(); return false;" class="block px-4 py-2.5 hover:bg-blue-50">📜 Municipal Ordinances</a>
+          <a href="#" onclick="openLegislation('Resolution'); closeMobileMenu(); return false;" class="block px-4 py-2.5 hover:bg-blue-50">📋 Resolutions</a>
+          <a href="#" onclick="openLegislation('PDF_ONLY'); closeMobileMenu(); return false;" class="block px-4 py-2.5 hover:bg-blue-50">📄 Scanned PDF Archive</a>
+          <a href="#" onclick="openCalendarView(); closeMobileMenu(); return false;" class="block px-4 py-2.5 hover:bg-blue-50">📅 Legislative Calendar</a>
+        </div>
+      </details>
+
+      <!-- Committees Accordion -->
+      <details class="group border border-slate-200 rounded-xl overflow-hidden">
+        <summary class="cursor-pointer list-none px-3.5 py-2.5 font-bold text-sm text-[#0d3562] bg-slate-50/70 flex items-center justify-between">
+          <span>Committees</span>
+          <span class="text-xs transition group-open:rotate-180">▾</span>
+        </summary>
+        <div class="divide-y divide-slate-100 text-xs font-semibold text-slate-700 bg-white">
+          <a href="#" onclick="openCommitteeFilter(''); closeMobileMenu(); return false;" class="block px-4 py-2.5 hover:bg-blue-50">📂 All 21 Committees (2025–2028)</a>
+          <a href="#" onclick="openCommitteeFilter('Finance'); closeMobileMenu(); return false;" class="block px-4 py-2.5 hover:bg-blue-50">💰 Finance &amp; Appropriations</a>
+          <a href="#" onclick="openCommitteeFilter('Rules'); closeMobileMenu(); return false;" class="block px-4 py-2.5 hover:bg-blue-50">⚖️ Rules, Laws &amp; Ethics</a>
+          <a href="#" onclick="openCommitteeFilter('Infrastructure'); closeMobileMenu(); return false;" class="block px-4 py-2.5 hover:bg-blue-50">🏗️ Public Works &amp; Infrastructure</a>
+          <a href="#" onclick="openCommitteeFilter('Health'); closeMobileMenu(); return false;" class="block px-4 py-2.5 hover:bg-blue-50">🏥 Health &amp; Social Services</a>
+        </div>
+      </details>
+
+      <!-- Contact Us -->
+      <button onclick="switchView('contact'); closeMobileMenu();" class="w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-sm text-[#0d3562] hover:bg-blue-50">
+        📞 Contact Us
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: HOME PORTAL (WITH SESSION HALL BACKGROUND HERO BANNER)        -->
+  <!-- ===================================================================== -->
+  <main id="view-home" class="flex-1">
+    <!-- Hero Banner with Session Hall Background + Soft Left Fade -->
+    <div class="relative overflow-hidden bg-[#d8ecff] border-b border-slate-200">
+      <!-- Background Image: SB Session Hall -->
+      <div id="homeHeroBg"
+           class="absolute inset-0 bg-cover bg-center"
+           style="background-image: url('https://khpwuztfmfcvlygrrzey.supabase.co/storage/v1/object/public/legislative-pdfs/seals/session_hall.jpg');">
+      </div>
+
+      <!-- Soft Light-Blue Left-to-Right Fade (Para malinaw ang Seal & Navy Text sa kaliwa at kita ang Session Hall sa kanan) -->
+      <div class="absolute inset-0 bg-gradient-to-r from-[#d8ecff]/95 via-[#e8f4ff]/82 to-[#bfe0ff]/25"></div>
+
+      <!-- Admin-Only Button para mag-upload ng Hero Background Photo -->
+      <label id="editHomeHeroBgBtn" class="hidden cursor-pointer absolute top-3 right-4 z-30 bg-[#0d3562]/90 hover:bg-[#0d3562] text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-lg border border-amber-400 transition">
+        📷 Change Hero Background
+        <input type="file" accept="image/*" onchange="uploadHomeHeroBg(event)" class="hidden" />
+      </label>
+
+      <!-- Bottom-Right Navy & Gold Skewed Accent -->
+      <div class="hidden md:block absolute bottom-0 right-0 w-1/2 h-11 bg-[#0d3562] transform -skew-x-12 translate-x-12 border-t-4 border-amber-400 z-10"></div>
+
+      <div class="relative max-w-7xl mx-auto px-6 py-14 md:py-16 flex flex-col md:flex-row items-center gap-8 md:gap-10 z-20">
+          <!-- Kaliwang Bahagi: Official SB Seal -->
+          <div class="shrink-0 flex items-center justify-center">
+            <img src="https://khpwuztfmfcvlygrrzey.supabase.co/storage/v1/object/public/legislative-pdfs/seals/sb-seal.jpg"
+                 alt="Sangguniang Bayan of Sablayan Official Seal"
+                 onerror="this.style.display='none'"
+                 class="w-44 h-44 sm:w-52 sm:h-52 md:w-60 md:h-60 rounded-full object-contain bg-white/95 p-2 shadow-lg ring-4 ring-amber-400/80" />
+          </div>
+
+          <!-- Katabing Text sa Kanan ng Seal -->
+          <div class="max-w-2xl space-y-3 text-center md:text-left">
+            <p style="font-family: 'Dancing Script', cursive;" class="text-3xl sm:text-4xl md:text-5xl italic font-bold text-[#1e4e8c] leading-none drop-shadow-sm">
+              Welcome to the
+            </p>
+            <h1 class="text-4xl sm:text-5xl md:text-6xl font-black text-[#0d3562] leading-[0.98] tracking-tight drop-shadow-sm">
+              Sangguniang Bayan<br/>of Sablayan
+            </h1>
+            <p class="text-sm sm:text-base italic font-semibold text-[#1e4e8c] pt-1">
+              “Tapat na Pamamahala, Mas Maunlad na Sablayan”
+            </p>
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-4">
+              <button onclick="openLegislation('ALL')" class="bg-[#0d3562] hover:bg-blue-900 text-white font-bold px-6 py-3 rounded-full text-xs shadow transition">
+                Browse Legislative Archive &rsaquo;
+              </button>
+              <button onclick="switchView('sb-council')" class="bg-white/95 hover:bg-white text-[#0d3562] border border-slate-200 font-bold px-6 py-3 rounded-full text-xs shadow-sm transition">
+                Learn More
+              </button>
+            </div>
+          </div>
+        </div>
+    </div>
+
+    <!-- Quick Access Section (7 Icon Cards) -->
+    <div class="max-w-7xl mx-auto px-6 py-9 space-y-6">
+      <div class="text-center space-y-1">
+        <div class="flex items-center justify-center gap-4">
+          <span class="h-px w-20 bg-slate-300"></span>
+          <h2 class="text-xl sm:text-2xl font-black text-[#0d3562]">Quick Access</h2>
+          <span class="h-px w-20 bg-slate-300"></span>
+        </div>
+        <p class="text-xs text-slate-500">Easily find what you need</p>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3.5">
+        <div onclick="openLegislation('Ordinance')" class="cursor-pointer bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 hover:border-[#0d3562] hover:-translate-y-0.5 transition text-center flex flex-col items-center justify-center">
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#0d3562] flex items-center justify-center mb-2.5 text-lg">⚖️</div>
+          <div class="text-xs font-extrabold text-[#0d3562]">Ordinances</div>
+          <div id="qaOrdCount" class="text-[11px] text-slate-400 mt-0.5">Loading...</div>
+        </div>
+
+        <div onclick="openLegislation('Resolution')" class="cursor-pointer bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 hover:border-[#0d3562] hover:-translate-y-0.5 transition text-center flex flex-col items-center justify-center">
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#0d3562] flex items-center justify-center mb-2.5 text-lg">📄</div>
+          <div class="text-xs font-extrabold text-[#0d3562]">Resolutions</div>
+          <div id="qaResCount" class="text-[11px] text-slate-400 mt-0.5">Loading...</div>
+        </div>
+
+        <div onclick="openCalendarView()" class="cursor-pointer bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 hover:border-[#0d3562] hover:-translate-y-0.5 transition text-center flex flex-col items-center justify-center">
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#0d3562] flex items-center justify-center mb-2.5 text-lg">📅</div>
+          <div class="text-xs font-extrabold text-[#0d3562]">Sessions</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Regular &amp; Special</div>
+        </div>
+
+        <div onclick="openCommitteeFilter('')" class="cursor-pointer bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 hover:border-[#0d3562] hover:-translate-y-0.5 transition text-center flex flex-col items-center justify-center">
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#0d3562] flex items-center justify-center mb-2.5 text-lg">👥</div>
+          <div class="text-xs font-extrabold text-[#0d3562]">Committees</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">21 Committees</div>
+        </div>
+
+        <div onclick="switchView('sb-council')" class="cursor-pointer bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 hover:border-[#0d3562] hover:-translate-y-0.5 transition text-center flex flex-col items-center justify-center">
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#0d3562] flex items-center justify-center mb-2.5 text-lg">🏛️</div>
+          <div class="text-xs font-extrabold text-[#0d3562]">SB Members</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">2025–2028</div>
+        </div>
+
+        <div onclick="openLegislation('PDF_ONLY')" class="cursor-pointer bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 hover:border-[#0d3562] hover:-translate-y-0.5 transition text-center flex flex-col items-center justify-center">
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#0d3562] flex items-center justify-center mb-2.5 text-lg">📑</div>
+          <div class="text-xs font-extrabold text-[#0d3562]">PDF Copies</div>
+          <div id="qaPdfCount" class="text-[11px] text-slate-400 mt-0.5">Loading...</div>
+        </div>
+
+        <div onclick="switchView('contact')" class="cursor-pointer bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 hover:border-[#0d3562] hover:-translate-y-0.5 transition text-center flex flex-col items-center justify-center">
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#0d3562] flex items-center justify-center mb-2.5 text-lg">✉️</div>
+          <div class="text-xs font-extrabold text-[#0d3562]">Contact Us</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Secretariat Office</div>
+        </div>
+      </div>
+
+      <!-- AUTO-SLIDING FACEBOOK NEWSFEED & LATEST UPDATES -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+        <div class="bg-[#0d3562] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="bg-[#1877F2] text-white text-xs font-black px-2 py-0.5 rounded">f</span>
+            <h3 class="font-extrabold text-sm tracking-wide">Latest News &amp; Facebook Updates</h3>
+            <span class="hidden sm:inline text-[11px] text-blue-200">• Auto-sliding highlights</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="addNewsBtn" onclick="openNewsModal()" class="hidden bg-amber-400 hover:bg-amber-300 text-[#0d3562] font-extrabold px-3 py-1 rounded-full text-xs shadow transition">
+              + Post FB Update
+            </button>
+            <button onclick="prevNewsSlide()" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/30 text-white font-bold text-xs flex items-center justify-center" title="Previous">&lsaquo;</button>
+            <button onclick="nextNewsSlide()" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/30 text-white font-bold text-xs flex items-center justify-center" title="Next">&rsaquo;</button>
+          </div>
+        </div>
+
+        <!-- Slider Container -->
+        <div id="newsSliderContainer" onmouseenter="pauseNewsSlider()" onmouseleave="startNewsSlider()" class="relative">
+          <div id="newsSlideContent" class="p-5 sm:p-6">
+            <p class="text-xs text-slate-400 text-center py-6">Loading latest updates...</p>
+          </div>
+          <!-- Slide Dots Indicator -->
+          <div id="newsSlideDots" class="flex items-center justify-center gap-1.5 pb-4"></div>
+        </div>
+      </div>
+
+      <!-- 3-Column Bottom Cards (Latest Enacted Measures + Our Mandate + Stay Connected) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-2">
+        <!-- Card 1: Latest Enacted Measures -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pr-4">
+              <div class="inline-block bg-[#0d3562] text-white px-4 py-2 rounded-br-2xl font-bold text-xs">
+                📢 Latest Enacted Measures
+              </div>
+              <button onclick="openLegislation('ALL')" class="text-xs font-bold text-[#0d3562] hover:underline">
+                View All &rarr;
+              </button>
+            </div>
+            <div id="latestMeasuresWidget" class="p-4 divide-y divide-slate-100">
+              <p class="text-xs text-slate-400 py-4">Loading latest measures...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Our Mandate -->
+        <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden flex flex-col justify-between">
+          <div>
+            <div class="inline-block bg-[#0d3562] text-white px-4 py-2 rounded-br-2xl font-bold text-xs">
+              ⭐ Our Mandate
+            </div>
+            <div class="p-6 flex items-center gap-4">
+              <div class="text-[#0d3562] shrink-0 text-3xl">⚖️</div>
+              <p class="border-l-2 border-amber-400 pl-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                To enact sound legislation, provide effective oversight, and promote responsive governance for the people of Sablayan.
+              </p>
+            </div>
+          </div>
+          <div class="h-2 bg-gradient-to-r from-amber-300 via-amber-400 to-[#0d3562]"></div>
+        </div>
+
+        <!-- Card 3: Stay Connected -->
+        <div class="lg:col-span-3 bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden flex flex-col justify-between">
+          <div>
+            <div class="inline-block bg-[#0d3562] text-white px-4 py-2 rounded-br-2xl font-bold text-xs">
+              🔗 Stay Connected
+            </div>
+            <div class="p-5 text-center space-y-4">
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Follow us for the latest session updates and municipal advisories.
+              </p>
+              <div class="flex items-center justify-center gap-3">
+                <a href="https://sablayan.gov.ph" target="_blank" class="w-9 h-9 rounded-full bg-[#0d3562] hover:bg-blue-800 text-white font-bold text-xs flex items-center justify-center shadow-sm transition" title="Official Website">🌐</a>
+                <button onclick="openCalendarView()" class="w-9 h-9 rounded-full bg-[#0d3562] hover:bg-blue-800 text-white font-bold text-xs flex items-center justify-center shadow-sm transition" title="Session Calendar">📅</button>
+                <button onclick="switchView('contact')" class="w-9 h-9 rounded-full bg-[#0d3562] hover:bg-blue-800 text-white font-bold text-xs flex items-center justify-center shadow-sm transition" title="Contact Secretariat">✉️</button>
+              </div>
+            </div>
+          </div>
+          <div class="h-2 bg-gradient-to-r from-amber-300 via-amber-400 to-[#0d3562]"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: LEGISLATIVE RECORDS ARCHIVE                                   -->
+  <!-- ===================================================================== -->
+  <section id="view-legislation" class="hidden flex-1">
+    <div class="bg-gradient-to-r from-[#d8ecff] via-[#e8f4ff] to-[#bfe0ff] border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-6 py-7 flex flex-wrap items-center justify-between gap-4">
+        <div class="border-l-4 border-amber-400 pl-4">
+          <h2 class="text-2xl sm:text-3xl font-black text-[#0d3562]">Legislative Records &amp; Digital Archive</h2>
+          <p class="text-xs sm:text-sm italic font-semibold text-[#1e4e8c]">Searchable Ordinances, Resolutions &amp; Digitized Measures</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="printReportBtn" onclick="openPrintReportModal()" class="hidden bg-sky-700 hover:bg-sky-800 text-white px-4 py-2 rounded-full text-xs font-bold shadow">🖨️ Print Report</button>
+          <button id="importCsvBtn" onclick="openCsvModal()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-full text-xs font-bold shadow">📥 Bulk Import CSV</button>
+          <button id="addMeasureBtn" onclick="openAddModal()" class="hidden bg-amber-400 hover:bg-amber-300 text-[#0d3562] px-4 py-2 rounded-full text-xs font-extrabold shadow">+ Encode Measure</button>
+          <button onclick="switchView('home')" class="bg-white text-[#0d3562] px-4 py-2 rounded-full text-xs font-bold shadow-sm">&larr; Home</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 py-6 space-y-5">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-1 md:grid-cols-12 gap-3">
+        <div class="md:col-span-5">
+          <input type="text" id="searchInput" oninput="resetAndFilter()" placeholder="Search number, title, author, subject, or archive code..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-[#0d3562] focus:outline-none" />
+        </div>
+        <div class="md:col-span-3">
+          <select id="typeFilter" onchange="resetAndFilter()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm">
+            <option value="ALL">All Document Types</option>
+            <option value="Ordinance">Ordinances Only</option>
+            <option value="Resolution">Resolutions Only</option>
+            <option value="PDF_ONLY">With Scanned PDF Only</option>
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <select id="seriesFilter" onchange="resetAndFilter()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm">
+            <option value="ALL">All Series / Years</option>
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <select id="statusFilter" onchange="resetAndFilter()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm">
+            <option value="ALL">All Statuses</option>
+            <option value="Approved">Approved</option>
+            <option value="Pending">Pending</option>
+            <option value="Vetoed">Vetoed</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+           <thead>
+          <tr class="bg-[#0d3562] text-white text-left text-xs uppercase tracking-wider">
+            <th class="py-3.5 px-4">Measure No.</th>
+            <th class="py-3.5 px-4">Title</th>
+            <th class="py-3.5 px-4">Classification</th>
+            <th class="py-3.5 px-4">Author / Sponsor</th>
+            <th class="py-3.5 px-4">Date &amp; Status</th>
+            <th class="py-3.5 px-4">Document</th>
+            <th id="actionsHeader" class="py-3.5 px-4 text-right hidden">Actions</th>
+          </tr>
+        </thead>
+            <tbody id="recordsTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
+              <tr><td colspan="7" class="py-8 text-center text-slate-400">Loading legislative records...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="bg-slate-50 px-4 py-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <span id="paginationInfo" class="font-semibold text-slate-600">Showing 0 records</span>
+          <div class="flex items-center gap-2">
+            <button id="prevPageBtn" onclick="changePage(-1)" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-bold hover:bg-slate-100 disabled:opacity-40">&larr; Prev</button>
+            <span id="pageIndicator" class="font-bold text-[#0d3562]">Page 1 of 1</span>
+            <button id="nextPageBtn" onclick="changePage(1)" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-bold hover:bg-slate-100 disabled:opacity-40">Next &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: LEGISLATIVE CALENDAR                                          -->
+  <!-- ===================================================================== -->
+  <section id="view-calendar" class="hidden flex-1">
+    <div class="relative overflow-hidden bg-gradient-to-r from-[#d8ecff] via-[#e8f4ff] to-[#bfe0ff] border-b border-slate-200">
+      <div class="hidden md:block absolute bottom-0 right-0 w-1/2 h-10 bg-[#0d3562] transform -skew-x-12 translate-x-12 border-t-4 border-amber-400"></div>
+      <div class="hidden md:block absolute bottom-0 left-0 w-64 h-8 bg-[#0d3562] transform skew-x-12 -translate-x-10 border-t-4 border-amber-400"></div>
+
+      <div class="relative max-w-7xl mx-auto px-6 py-9 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-[#0d3562] text-white flex items-center justify-center shadow-md shrink-0 text-2xl">📅</div>
+          <div class="border-l-4 border-amber-400 pl-4">
+            <h2 class="text-3xl sm:text-4xl font-black text-[#0d3562] tracking-tight">Legislative Calendar</h2>
+            <p class="text-sm sm:text-base italic font-semibold text-[#1e4e8c]">Sangguniang Bayan of Sablayan</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="addEventBtn" onclick="openEventModal()" class="hidden bg-amber-400 hover:bg-amber-300 text-[#0d3562] font-extrabold px-4 py-2 rounded-full text-xs shadow">+ Add Schedule</button>
+          <button onclick="switchView('home')" class="hidden sm:inline-block bg-white/95 hover:bg-white text-[#0d3562] px-4 py-2 rounded-full text-xs font-bold shadow-sm transition">&larr; Back to Home</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <button onclick="changeCalMonth(-1)" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-[#0d3562]">&lsaquo;</button>
+          <h3 id="calMonthLabel" class="font-black text-base text-[#0d3562]">November 2026</h3>
+          <button onclick="changeCalMonth(1)" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-[#0d3562]">&rsaquo;</button>
+        </div>
+        <div class="grid grid-cols-2 bg-blue-50 p-1 rounded-full text-xs font-bold">
+          <button id="calModeMonthBtn" onclick="setCalendarMode('month')" class="py-2 rounded-full bg-[#0d3562] text-white shadow-sm transition">Month Grid</button>
+          <button id="calModeListBtn" onclick="setCalendarMode('list')" class="py-2 rounded-full text-[#0d3562] hover:bg-white/60 transition">List View</button>
+        </div>
+        <div id="calendarMonthGrid" class="border-t border-l border-slate-200 text-xs">
+          <div class="grid grid-cols-7 bg-[#0d3562] text-white font-bold text-center py-2">
+            <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+          </div>
+          <div id="calDaysContainer" class="grid grid-cols-7"></div>
+        </div>
+        <div id="calendarCompactList" class="hidden space-y-2 max-h-72 overflow-y-auto"></div>
+      </div>
+
+      <div class="lg:col-span-8 space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <div class="flex items-center justify-between mb-4 pb-2 border-b">
+            <h3 id="upcomingEventsHeader" class="font-black text-lg text-[#0d3562]">Upcoming Events</h3>
+            <button onclick="showAllMonthEvents()" class="text-xs font-bold text-[#0d3562] hover:underline">Show All</button>
+          </div>
+          <div id="upcomingEventsList" class="space-y-3"><p class="text-xs text-slate-400">Loading schedule...</p></div>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">Selected Session / Event Details</h4>
+          <div id="eventDetailsBox"><p class="text-xs text-slate-500">Click an event above to view full details.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 4: STANDING & SPECIAL COMMITTEES + VIEW 5: SB MEMBERS ROSTER     -->
+  <!-- ===================================================================== -->
+  <section id="view-committees" class="hidden flex-1">
+    <div class="bg-gradient-to-r from-[#d8ecff] via-[#e8f4ff] to-[#bfe0ff] border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-6 py-8 flex flex-wrap items-center justify-between gap-4">
+        <div class="border-l-4 border-amber-400 pl-4">
+          <h2 class="text-2xl sm:text-3xl font-black text-[#0d3562]">Standing &amp; Special Committees (2025–2028)</h2>
+          <p class="text-xs sm:text-sm italic font-semibold text-[#1e4e8c]">12th Sangguniang Bayan of Sablayan</p>
+        </div>
+        <button onclick="switchView('home')" class="bg-white text-[#0d3562] px-4 py-2 rounded-full text-xs font-bold shadow-sm">&larr; Back to Home</button>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-6 py-7 space-y-5">
+      <input type="text" id="committeeSearch" oninput="renderCommittees()" placeholder="Filter by committee name, chair, member, or legislative staff..." class="w-full max-w-md bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-xs sm:text-sm shadow-sm" />
+      <div id="committeesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"><p class="text-xs text-slate-400">Loading committees...</p></div>
+    </div>
+  </section>
+
+  <section id="view-officials" class="hidden flex-1">
+    <div class="bg-gradient-to-r from-[#d8ecff] via-[#e8f4ff] to-[#bfe0ff] border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-6 py-8 flex flex-wrap items-center justify-between gap-4">
+        <div class="border-l-4 border-amber-400 pl-4">
+          <h2 class="text-2xl sm:text-3xl font-black text-[#0d3562]">Members of the 12th Sangguniang Bayan</h2>
+          <p class="text-xs sm:text-sm italic font-semibold text-[#1e4e8c]">Presiding Officer, Sangguniang Bayan Members &amp; Ex-Officio Representatives</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="switchView('sb-council')" class="bg-[#0d3562] text-white px-4 py-2 rounded-full text-xs font-bold shadow-sm">Sangguniang Bayan Page</button>
+          <button onclick="switchView('home')" class="bg-white text-[#0d3562] px-4 py-2 rounded-full text-xs font-bold shadow-sm">&larr; Home</button>
+        </div>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-6 py-8">
+      <div id="officialsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"><p class="text-xs text-slate-400">Loading officials...</p></div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 6: OUR MUNICIPALITY (CLEAN LIGHT-BLUE BANNER + TOURISM GALLERY)  -->
+  <!-- ===================================================================== -->
+  <section id="view-about" class="hidden flex-1">
+    <div class="relative overflow-hidden bg-gradient-to-r from-[#d8ecff] via-[#e8f4ff] to-[#bfe0ff] border-b border-slate-200">
+      <div class="hidden md:block absolute bottom-0 right-0 w-1/2 h-10 bg-[#0d3562] transform -skew-x-12 translate-x-12 border-t-4 border-amber-400"></div>
+      <div class="hidden md:block absolute bottom-0 left-0 w-64 h-8 bg-[#0d3562] transform skew-x-12 -translate-x-10 border-t-4 border-amber-400"></div>
+
+      <div class="relative max-w-7xl mx-auto px-6 py-9 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-[#0d3562] text-white flex items-center justify-center shadow-md shrink-0 text-2xl">🏛️</div>
+          <div class="border-l-4 border-amber-400 pl-4">
+            <h2 class="text-3xl sm:text-4xl font-black text-[#0d3562] tracking-tight">Our Municipality</h2>
+            <p class="text-sm sm:text-base italic font-semibold text-[#1e4e8c]">Sablayan, Occidental Mindoro</p>
+          </div>
+        </div>
+        <button onclick="switchView('home')" class="hidden sm:inline-block bg-white/95 hover:bg-white text-[#0d3562] px-4 py-2 rounded-full text-xs font-bold shadow-sm transition">&larr; Back to Home</button>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 py-9 space-y-7">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+        <div class="lg:col-span-5">
+          <div class="rounded-2xl overflow-hidden shadow-md border border-slate-200 bg-white">
+            <img src="https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=900&q=80" alt="Sablayan Panoramic" class="w-full h-72 sm:h-80 object-cover" />
+          </div>
+        </div>
+        <div class="lg:col-span-7 space-y-4">
+          <div class="w-12 h-1 bg-amber-400 rounded-full"></div>
+          <h3 class="text-2xl sm:text-3xl font-black text-[#0d3562] tracking-tight">About Sablayan</h3>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            <strong>Sablayan</strong> is a <strong>first-class municipality</strong> and the largest town in terms of land area in the Province of Occidental Mindoro, Philippines. Known as the <em>Eco-Tourism Capital of Occidental Mindoro</em>, it is renowned for its rich marine and terrestrial biodiversity, vibrant agricultural economy, warm and hospitable people, and progressive governance.
+          </p>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            Nestled between the majestic <strong>Mount Iglit–Baco Natural Park</strong>—home of the endangered Tamaraw—and the crystal-clear waters of the <strong>West Philippine Sea</strong> featuring the world-famous <strong>Apo Reef Natural Park</strong>, Sablayan offers a harmonious blend of natural wonders and cultural heritage.
+          </p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+            <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200/90 text-center">
+              <div class="text-sm sm:text-base font-black text-[#0d3562]">2,188.80 km²</div>
+              <div class="text-[11px] font-medium text-slate-500">Total Land Area</div>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200/90 text-center">
+              <div class="text-sm sm:text-base font-black text-[#0d3562]">~ 92,500+</div>
+              <div class="text-[11px] font-medium text-slate-500">Population (PSA)</div>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200/90 text-center">
+              <div class="text-sm sm:text-base font-black text-[#0d3562]">22</div>
+              <div class="text-[11px] font-medium text-slate-500">Barangays</div>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200/90 text-center">
+              <div class="text-sm sm:text-base font-black text-[#0d3562]">1st Class</div>
+              <div class="text-[11px] font-medium text-slate-500">Municipality</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2">
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden flex flex-col justify-between">
+          <div>
+            <div class="inline-block bg-[#0d3562] text-white px-5 py-2.5 rounded-br-2xl font-bold text-xs">⭐ Our Municipality at a Glance</div>
+            <div class="p-5 space-y-3">
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                A thriving first-class municipality in Occidental Mindoro, Sablayan continues to advance towards a more progressive, peaceful, and sustainable community through sound local legislation and active citizen participation.
+              </p>
+              <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3 text-xs space-y-1 text-slate-700">
+                <p><strong class="text-[#0d3562]">Presiding Officer:</strong> Hon. Edwin N. Mintu (Vice Mayor)</p>
+                <p><strong class="text-[#0d3562]">SB Secretary:</strong> Arnold V. Aranda</p>
+              </div>
+              <div class="pt-1">
+                <button onclick="openLegislation('ALL')" class="bg-[#0d3562] hover:bg-blue-900 text-white font-bold px-5 py-2 rounded-full text-xs inline-flex items-center gap-1.5 shadow transition">View Enacted Laws &rsaquo;</button>
+              </div>
+            </div>
+          </div>
+          <div class="h-4 bg-gradient-to-r from-blue-100 via-blue-200/70 to-amber-200/60"></div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pr-4">
+              <div class="inline-block bg-[#0d3562] text-white px-5 py-2.5 rounded-br-2xl font-bold text-xs">🖼️ Tourism Highlights</div>
+              <span class="text-[11px] font-semibold text-slate-400 hidden sm:inline">Sablayan Eco-Tourism Attractions</span>
+            </div>
+            <div class="p-5 grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-center">
+              <div class="sm:col-span-9 grid grid-cols-3 gap-2.5">
+                <div onclick="openTourismModal()" class="group cursor-pointer relative rounded-xl overflow-hidden h-28 shadow-sm border border-slate-200">
+                  <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=500&q=80" alt="Apo Reef" class="w-full h-full object-cover group-hover:scale-110 transition duration-300" />
+                  <div class="absolute inset-x-0 bottom-0 bg-[#0d3562]/90 text-white text-[11px] font-bold py-1.5 px-2 text-center truncate">Apo Reef</div>
+                </div>
+                <div onclick="openTourismModal()" class="group cursor-pointer relative rounded-xl overflow-hidden h-28 shadow-sm border border-slate-200">
+                  <img src="https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=500&q=80" alt="Sablayan Presing Park" class="w-full h-full object-cover group-hover:scale-110 transition duration-300" />
+                  <div class="absolute inset-x-0 bottom-0 bg-[#0d3562]/90 text-white text-[11px] font-bold py-1.5 px-2 text-center truncate">Sablayan Presing Park</div>
+                </div>
+                <div onclick="openTourismModal()" class="group cursor-pointer relative rounded-xl overflow-hidden h-28 shadow-sm border border-slate-200">
+                  <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=500&q=80" alt="Mindoro Pines" class="w-full h-full object-cover group-hover:scale-110 transition duration-300" />
+                  <div class="absolute inset-x-0 bottom-0 bg-[#0d3562]/90 text-white text-[11px] font-bold py-1.5 px-2 text-center truncate">Mindoro Pines</div>
+                </div>
+              </div>
+              <div class="sm:col-span-3 flex justify-center">
+                <button onclick="openTourismModal()" class="w-full sm:w-auto bg-[#0d3562] hover:bg-blue-900 text-white font-bold px-4 py-2.5 rounded-full text-xs inline-flex items-center justify-center gap-1 shadow transition whitespace-nowrap">Explore More &rsaquo;</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 7: SANGGUNIANG BAYAN (AUTO-CAROUSEL + PHOTO UPLOAD)              -->
+  <!-- ===================================================================== -->
+  <section id="view-sb-council" class="hidden flex-1">
+    <div class="relative overflow-hidden bg-gradient-to-r from-[#d8ecff] via-[#e8f4ff] to-[#bfe0ff] border-b border-slate-200">
+      <div class="hidden md:block absolute bottom-0 right-0 w-1/2 h-10 bg-[#0d3562] transform -skew-x-12 translate-x-12 border-t-4 border-amber-400"></div>
+      <div class="hidden md:block absolute bottom-0 left-0 w-64 h-8 bg-[#0d3562] transform skew-x-12 -translate-x-10 border-t-4 border-amber-400"></div>
+
+      <div class="relative max-w-7xl mx-auto px-6 py-9 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-[#0d3562] text-white flex items-center justify-center shadow-md shrink-0 text-2xl">⚖️</div>
+          <div class="border-l-4 border-amber-400 pl-4">
+            <h2 class="text-3xl sm:text-4xl font-black text-[#0d3562] tracking-tight">Sangguniang Bayan</h2>
+            <p class="text-sm sm:text-base italic font-semibold text-[#1e4e8c]">“Legislating for a Progressive Sablayan”</p>
+          </div>
+        </div>
+        <button onclick="switchView('home')" class="hidden sm:inline-block bg-white/95 hover:bg-white text-[#0d3562] px-4 py-2 rounded-full text-xs font-bold shadow-sm transition">&larr; Back to Home</button>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 py-9 space-y-7">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+        <div class="lg:col-span-5 space-y-4">
+          <div class="border-l-4 border-amber-400 pl-3.5">
+            <h3 class="text-2xl sm:text-3xl font-black text-[#0d3562] tracking-tight">About the Sangguniang Bayan</h3>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            Ang <strong>Sangguniang Bayan ng Sablayan</strong> ay ang sangay ng lokal na pamahalaan na may tungkuling gumawa, magbigay ng mga ordinansa at resolusyon, at magsagawa ng mga hakbang para sa ikauunlad ng ating bayan.
+          </p>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            Bilang kinatawan ng mamamayan, kami ay nakatuon sa pagbibigay ng serbisyong tapat, responsable, at makabuluhan para sa isang mas maunlad at progresibong Sablayan.
+          </p>
+          <div class="pt-1">
+            <button onclick="switchView('officials')" class="bg-[#0d3562] hover:bg-blue-900 text-white font-bold px-5 py-2.5 rounded-full text-xs inline-flex items-center gap-1.5 shadow transition">View Full Directory &amp; Committees &rsaquo;</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 relative group">
+          <div class="rounded-2xl overflow-hidden shadow-md border border-slate-200 bg-white">
+            <img id="sbSessionHallImg" src="https://images.unsplash.com/photo-1577415124269-fc1140a69e91?auto=format&fit=crop&w=1000&q=80" alt="SB Session Hall" class="w-full h-64 sm:h-72 object-cover" />
+          </div>
+          <label id="editSessionHallPhotoBtn" class="hidden cursor-pointer absolute top-3 right-3 bg-[#0d3562]/90 hover:bg-[#0d3562] text-white text-xs font-bold px-3.5 py-2 rounded-full shadow-lg border border-amber-400 transition">
+            📷 Change Session Hall Photo
+            <input type="file" accept="image/*" onchange="uploadSessionHallPhoto(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div class="lg:col-span-9 bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden flex flex-col justify-between">
+          <div class="bg-[#0d3562] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="font-bold text-sm flex items-center gap-2">
+              <span>👥</span> Our Council Members
+              <span class="text-[10px] font-normal text-blue-200 hidden sm:inline">(Auto-scrolling • Hover to pause)</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="encodeMemberBtn" onclick="openMemberModal()" class="hidden bg-amber-400 hover:bg-amber-300 text-[#0d3562] font-bold px-3 py-1 rounded-full text-xs transition">+ Encode SB Member</button>
+              <button onclick="scrollCouncilCarousel(-1)" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/30 text-white font-bold text-xs flex items-center justify-center">&lsaquo;</button>
+              <button onclick="scrollCouncilCarousel(1)" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/30 text-white font-bold text-xs flex items-center justify-center">&rsaquo;</button>
+              <button onclick="switchView('officials')" class="border border-white/40 hover:bg-white/10 text-white px-3 py-1 rounded-full text-xs font-semibold transition">View All Members &rarr;</button>
+            </div>
+          </div>
+          <div class="p-4">
+            <div id="councilCarouselTrack" onmouseenter="pauseCouncilAutoScroll()" onmouseleave="startCouncilAutoScroll()" class="flex gap-3.5 overflow-x-auto scroll-smooth pb-1 no-scrollbar">
+              <p class="text-xs text-slate-400 py-8 text-center w-full">Loading Council Members...</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-3 bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden flex flex-col">
+          <div class="bg-[#0d3562] text-white px-4 py-3 font-bold text-xs flex items-center gap-2"><span>📢</span> Sangguniang Bayan Quick Links</div>
+          <div class="divide-y divide-slate-100 text-xs font-bold text-[#0d3562] flex-1 flex flex-col justify-around">
+            <button onclick="openLegislation('Ordinance')" class="w-full px-4 py-3 hover:bg-blue-50 flex items-center justify-between transition"><span>📄 Ordinances</span><span>&rsaquo;</span></button>
+            <button onclick="openLegislation('Resolution')" class="w-full px-4 py-3 hover:bg-blue-50 flex items-center justify-between transition"><span>⚖️ Resolutions</span><span>&rsaquo;</span></button>
+            <button onclick="openCalendarView()" class="w-full px-4 py-3 hover:bg-blue-50 flex items-center justify-between transition"><span>📅 Legislative Calendar</span><span>&rsaquo;</span></button>
+            <button onclick="openCommitteeFilter('')" class="w-full px-4 py-3 hover:bg-blue-50 flex items-center justify-between transition"><span>👥 Standing Committees</span><span>&rsaquo;</span></button>
+            <button onclick="switchView('officials')" class="w-full px-4 py-3 hover:bg-blue-50 flex items-center justify-between transition"><span>🏛️ SB Members </span><span>&rsaquo;</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 pt-1">
+        <div class="bg-[#0d3562] text-white rounded-2xl p-5 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center shrink-0 text-amber-300 text-xl">🏛️</div>
+          <div>
+            <h4 class="font-extrabold text-base text-white">Our Vision</h4>
+            <p class="text-xs text-blue-100 mt-0.5 leading-relaxed">“A Progressive, Peaceful and United Sablayan.”</p>
+          </div>
+        </div>
+        <div class="bg-gradient-to-r from-amber-300 to-amber-400 text-[#0d3562] rounded-2xl p-5 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-[#0d3562]/10 flex items-center justify-center shrink-0 text-xl">🎯</div>
+          <div>
+            <h4 class="font-extrabold text-base text-[#0d3562]">Our Mission</h4>
+            <p class="text-xs font-semibold text-[#0d3562]/90 mt-0.5 leading-relaxed">“To enact responsive laws and deliver quality public service for a more progressive Sablayan.”</p>
+          </div>
+        </div>
+        <div class="bg-[#0d3562] text-white rounded-2xl p-5 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center shrink-0 text-amber-300 text-xl">🤝</div>
+          <div>
+            <h4 class="font-extrabold text-base text-white">Our Mandate</h4>
+            <p class="text-xs text-blue-100 mt-0.5 leading-relaxed">To legislate, represent, and serve the people of Sablayan.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 8: CONTACT US + FOOTER                                           -->
+  <!-- ===================================================================== -->
+  <section id="view-contact" class="hidden">
+    <div class="bg-gradient-to-r from-[#d6e8ff] to-[#bfe0ff] border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-6 py-7 flex flex-wrap items-center justify-between gap-4">
+        <div class="border-l-4 border-amber-400 pl-4">
+          <h2 class="text-2xl sm:text-3xl font-black text-[#0d3562]">Contact the Sangguniang Bayan</h2>
+          <p class="text-xs sm:text-sm italic font-semibold text-[#1e4e8c]">Office of the Secretary to the Sangguniang Bayan</p>
+        </div>
+        <button onclick="switchView('home')" class="bg-white hover:bg-blue-50 text-[#0d3562] px-4 py-2 rounded-full text-xs font-bold shadow-sm transition">&larr; Back to Home</button>
+      </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-6 py-9 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      
+      <!-- Left Side: Official Secretariat Directory -->
+      <div class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 flex flex-col justify-between space-y-5">
+        <div class="space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <span class="inline-block px-2.5 py-0.5 bg-blue-50 text-[#0d3562] text-[11px] font-bold rounded-full mb-1">Public Assistance &amp; Records</span>
+            <h3 class="text-xl font-extrabold text-[#0d3562]">Official Secretariat Directory</h3>
+          </div>
+
+          <div class="space-y-3.5 text-sm text-slate-700">
+            <div class="flex items-start gap-3">
+              <span class="text-lg leading-none mt-0.5">📍</span>
+              <div>
+                <strong class="block text-xs uppercase tracking-wider text-slate-400">Office Address</strong>
+                <span class="font-medium text-slate-800">Legislative Building, Municipal Hall Compound, Brgy. Buenavista, Sablayan, Occidental Mindoro 5104</span>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <span class="text-lg leading-none mt-0.5">👤</span>
+              <div>
+                <strong class="block text-xs uppercase tracking-wider text-slate-400">Secretary to the Sangguniang Bayan</strong>
+                <span class="font-bold text-slate-900">Arnold V. Aranda</span>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <span class="text-lg leading-none mt-0.5">🕒</span>
+              <div>
+                <strong class="block text-xs uppercase tracking-wider text-slate-400">Office Hours</strong>
+                <span>Monday to Friday, 8:00 AM – 5:00 PM (Except Holidays)</span>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <span class="text-lg leading-none mt-0.5">✉️</span>
+              <div>
+                <strong class="block text-xs uppercase tracking-wider text-slate-400">Official Email Addresses</strong>
+                <div class="flex flex-col space-y-1 mt-0.5">
+                  <a href="mailto:sablayan1022@yahoo.com" class="text-[#0d3562] hover:underline font-semibold">sablayan1022@yahoo.com</a>
+                  <a href="mailto:sablayansbsec@gmail.com" class="text-[#0d3562] hover:underline font-semibold">sablayansbsec@gmail.com</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-[#1877F2] text-white font-black text-xs shrink-0 mt-0.5">f</span>
+              <div>
+                <strong class="block text-xs uppercase tracking-wider text-slate-400">Official Facebook Page</strong>
+                <a href="https://www.facebook.com/search/top?q=SBsablayan%20Occmin" target="_blank" class="inline-flex items-center gap-1.5 text-[#1877F2] hover:underline font-bold mt-0.5">
+                  SBsablayan Occmin &nearr;
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex flex-wrap gap-2">
+          <a href="mailto:sablayansbsec@gmail.com" class="inline-flex items-center gap-1.5 bg-[#0d3562] hover:bg-blue-900 text-white font-bold px-4 py-2 rounded-full text-xs shadow-sm transition">
+            ✉️ Send Email Inquiry
+          </a>
+          <a href="https://maps.google.com/?q=Sablayan+Municipal+Hall+Buenavista+Sablayan+Occidental+Mindoro" target="_blank" class="inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-[#0d3562] font-extrabold px-4 py-2 rounded-full text-xs shadow-sm transition">
+            🧭 Open in Google Maps &nearr;
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Side: Embedded Interactive Location Map -->
+      <div class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col min-h-[360px]">
+        <div class="bg-[#0d3562] text-white px-5 py-3 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span>🗺️</span>
+            <span class="font-bold text-xs sm:text-sm tracking-wide">Location Map — Legislative Building, Brgy. Buenavista</span>
+          </div>
+          <span class="text-[10px] bg-amber-400 text-[#0d3562] font-extrabold px-2 py-0.5 rounded-full">5104</span>
+        </div>
+        <div class="flex-1 w-full bg-slate-100">
+          <iframe
+            title="Sangguniang Bayan of Sablayan Location Map"
+            src="https://maps.google.com/maps?q=Municipal%20Hall%20Buenavista%20Sablayan%20Occidental%20Mindoro&t=&z=16&ie=UTF8&iwloc=&output=embed"
+            class="w-full h-full min-h-[320px] border-0"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer class="bg-[#082240] text-blue-100 border-t-4 border-amber-400 mt-10">
+    <div class="max-w-7xl mx-auto px-6 py-6 flex flex-wrap justify-between items-center gap-4 text-xs">
+      <div>
+        <div class="font-extrabold text-white text-sm">Sangguniang Bayan of Sablayan</div>
+        <div class="text-blue-300 mt-0.5">Province of Occidental Mindoro • Official Legislative Portal</div>
+      </div>
+      <div class="text-blue-300">&copy; 2026 Office of the Secretary to the Sangguniang Bayan. All Rights Reserved.</div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS (LOGIN, ENCODE MEASURE, DETAIL VIEW, CSV, CALENDAR, MEMBER)    -->
+  <!-- ===================================================================== -->
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border-t-4 border-[#0d3562]">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-lg font-extrabold text-[#0d3562]">Secretariat Admin Login</h2>
+        <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
+      </div>
+      <form id="loginForm" onsubmit="loginAdmin(event)" class="space-y-3 text-sm">
+        <div id="loginError" class="hidden bg-red-50 text-red-700 p-2.5 rounded-lg text-xs font-semibold"></div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Email</label>
+          <input type="email" id="login_email" required class="w-full border border-slate-300 rounded-lg p-2" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Password</label>
+          <input type="password" id="login_password" required class="w-full border border-slate-300 rounded-lg p-2" />
+        </div>
+        <button type="submit" id="loginSubmitBtn" class="w-full bg-[#0d3562] hover:bg-blue-900 text-white font-bold py-2.5 rounded-lg">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Legislative Record Modal -->
+  <div id="recordModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto border-t-4 border-[#0d3562]">
+      <div class="flex justify-between items-center mb-4 pb-2 border-b">
+        <h2 id="modalTitle" class="text-lg font-extrabold text-[#0d3562]">Encode Legislative Measure</h2>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
+      </div>
+      <form id="recordForm" onsubmit="saveRecord(event)" class="space-y-3 text-xs sm:text-sm">
+        <input type="hidden" id="record_id" />
+        <input type="hidden" id="existing_pdf_url" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block font-bold text-xs text-slate-600 mb-1">Type *</label>
+            <select id="doc_type" onchange="updateClassificationOptions()" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
+              <option value="Ordinance">Ordinance</option>
+              <option value="Resolution">Resolution</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-xs text-slate-600 mb-1">Measure No. *</label>
+            <input type="text" id="doc_number" required placeholder="e.g. Mun. Ord. No. 2026-01" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block font-bold text-xs text-slate-600 mb-1">Series (Year)</label>
+            <input type="number" id="series" placeholder="2026" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block font-bold text-xs text-slate-600 mb-1">Archive Code</label>
+            <input type="text" id="code" placeholder="e.g. FIN-2026-01" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-xs text-slate-600 mb-1">Classification</label>
+            <select id="classification" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
+              <option value="">-- Select Classification --</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-xs text-slate-600 mb-1">Category</label>
+            <input type="text" id="category" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-xs text-slate-600 mb-1">Official Title *</label>
+          <textarea id="title" rows="2" required class="w-full border border-slate-300 rounded-lg p-2"></textarea>
+        </div>
+
+        <div>
+          <label class="block font-bold text-xs text-slate-600 mb-1">Subject Matter</label>
+          <input type="text" id="subject_matter" class="w-full border border-slate-300 rounded-lg p-2" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-xs text-slate-600 mb-1">Author</label>
+            <input type="text" id="author" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block font-bold text-xs text-slate-600 mb-1">Introduced By</label>
+            <input type="text" id="introduced_by" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block font-bold text-xs text-slate-600 mb-1">Sponsored By</label>
+            <input type="text" id="sponsored_by" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-xs text-slate-600 mb-1">Motioned By</label>
+            <input type="text" id="motioned_by" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block font-bold text-xs text-slate-600 mb-1">Seconded By</label>
+            <input type="text" id="seconded_by" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block font-bold text-xs text-slate-600 mb-1">Committee</label>
+            <input type="text" id="committee" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-xs text-slate-600 mb-1">Status</label>
+            <select id="status" class="w-full border border-slate-300 rounded-lg p-2">
+              <option value="Approved">Approved</option>
+              <option value="Pending">Pending</option>
+              <option value="Vetoed">Vetoed</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-xs text-slate-600 mb-1">Date Enacted / Approved</label>
+            <input type="date" id="date_enacted" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block font-bold text-xs text-slate-600 mb-1">Date Indorsed</label>
+            <input type="date" id="date_indorsed" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-xs text-slate-600 mb-1">Remarks</label>
+          <input type="text" id="remarks" class="w-full border border-slate-300 rounded-lg p-2" />
+        </div>
+
+        <div class="bg-blue-50 p-3 rounded-lg border border-blue-200">
+          <label class="block font-bold text-xs text-[#0d3562] mb-1">Attach Scanned Copy (PDF)</label>
+          <input type="file" id="pdf_file" accept="application/pdf" class="text-xs" />
+          <p id="currentPdfNote" class="text-xs text-[#0d3562] mt-1 hidden"></p>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 border border-slate-300 rounded-lg">Cancel</button>
+          <button type="submit" id="saveBtn" class="px-5 py-2 bg-[#0d3562] text-white rounded-lg font-bold">Save Measure</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Record Full Details Modal -->
+  <div id="detailModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto border-t-4 border-[#0d3562]">
+      <div class="flex justify-between items-start mb-4 pb-3 border-b">
+        <div>
+          <span id="detBadge" class="text-xs font-bold uppercase text-amber-600"></span>
+          <h2 id="detDocNo" class="text-xl font-black text-[#0d3562]"></h2>
+        </div>
+        <button onclick="closeDetailModal()" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
+      </div>
+      <div id="detailContent" class="space-y-3 text-xs sm:text-sm text-slate-700"></div>
+    </div>
+  </div>
+
+  <!-- CSV Bulk Import Modal -->
+  <div id="csvModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border-t-4 border-emerald-600 space-y-4">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h2 class="text-lg font-extrabold text-[#0d3562]">Bulk Import Access CSV</h2>
+        <button onclick="closeCsvModal()" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-slate-600">I-upload ang CSV export mula sa Microsoft Access database.</p>
+      <button onclick="downloadCsvTemplate()" class="text-xs font-bold text-[#0d3562] underline">⬇ Download Sample CSV Template</button>
+      <input type="file" id="csvFileInput" accept=".csv" class="w-full text-xs border border-slate-300 rounded-lg p-2" />
+      <div id="csvProgress" class="hidden bg-blue-50 text-[#0d3562] p-3 rounded-lg text-xs font-bold"></div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeCsvModal()" class="px-4 py-2 border border-slate-300 rounded-lg text-xs">Close</button>
+        <button id="startImportBtn" onclick="processCsvImport()" class="px-4 py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold">Start Import</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Calendar Schedule Modal -->
+  <div id="eventModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border-t-4 border-[#0d3562]">
+      <div class="flex justify-between items-center mb-4 pb-2 border-b">
+        <h2 class="text-lg font-extrabold text-[#0d3562]">Add Legislative Schedule</h2>
+        <button onclick="closeEventModal()" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
+      </div>
+      <form id="eventForm" onsubmit="saveCalendarEvent(event)" class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label class="block font-bold text-xs text-slate-600 mb-1">Event Title *</label>
+          <input type="text" id="ev_title" required placeholder="e.g. 25th Regular Session" class="w-full border border-slate-300 rounded-lg p-2" />
+        </div>
+        <div>
+          <label class="block font-bold text-xs text-slate-600 mb-1">Category *</label>
+          <select id="ev_category" class="w-full border border-slate-300 rounded-lg p-2">
+            <option value="Regular Sessions">Regular Sessions</option>
+            <option value="Committee Meetings">Committee Meetings</option>
+            <option value="Special Sessions">Special Sessions</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-xs text-slate-600 mb-1">Start Date *</label>
+            <input type="date" id="ev_start" required class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block font-bold text-xs text-slate-600 mb-1">End Date (Optional)</label>
+            <input type="date" id="ev_end" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-xs text-slate-600 mb-1">Time *</label>
+            <input type="text" id="ev_time" required value="9:00 AM" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block font-bold text-xs text-slate-600 mb-1">Location *</label>
+            <input type="text" id="ev_location" required value="SB Session Hall" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-xs text-slate-600 mb-1">Short Description *</label>
+          <input type="text" id="ev_short" required class="w-full border border-slate-300 rounded-lg p-2" />
+        </div>
+        <div>
+          <label class="block font-bold text-xs text-slate-600 mb-1">Full Agenda / Details</label>
+          <textarea id="ev_details" rows="2" class="w-full border border-slate-300 rounded-lg p-2"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t">
+          <button type="button" onclick="closeEventModal()" class="px-4 py-2 border border-slate-300 rounded-lg">Cancel</button>
+          <button type="submit" id="saveEventBtn" class="px-5 py-2 bg-[#0d3562] text-white rounded-lg font-bold">Save Schedule</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tourism Attractions Modal -->
+  <div id="tourismModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto border-t-4 border-[#0d3562]">
+      <div class="flex justify-between items-center mb-4 pb-3 border-b">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Eco-Tourism Capital of Occidental Mindoro</span>
+          <h2 class="text-xl font-black text-[#0d3562]">Sablayan Tourist Spots &amp; Attractions</h2>
+        </div>
+        <button onclick="closeTourismModal()" class="text-slate-400 hover:text-slate-700 font-bold text-2xl leading-none">&times;</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-700">
+        <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-100 space-y-1.5">
+          <h4 class="font-extrabold text-sm text-[#0d3562]">🌊 Apo Reef Natural Park</h4>
+          <p class="leading-relaxed">The second largest contiguous coral reef system in the world and the largest in the Philippines—a premier UNESCO World Heritage tentative site and world-renowned diving destination.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-100 space-y-1.5">
+          <h4 class="font-extrabold text-sm text-[#0d3562]">🏛️ Sablayan Presing Park &amp; Parola</h4>
+          <p class="leading-relaxed">Located at the historic Sablayan Point overlooking the West Philippine Sea, featuring the iconic watchtower (Parola), breezy coastal promenade, and panoramic sunset views.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-100 space-y-1.5">
+          <h4 class="font-extrabold text-sm text-[#0d3562]">🌲 Mindoro Pines (Brgy. Batong Buhay)</h4>
+          <p class="leading-relaxed">A cool highland pine forest sanctuary offering scenic nature trails, camping grounds, and refreshing mountain air.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-100 space-y-1.5">
+          <h4 class="font-extrabold text-sm text-[#0d3562]">🏝️ Pandan Grande &amp; Pandan Pequeño Islands</h4>
+          <p class="leading-relaxed">White-sand tropical islands just minutes from the town proper, famous for sea turtle sightings, snorkeling, and vibrant coral gardens.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-100 space-y-1.5">
+          <h4 class="font-extrabold text-sm text-[#0d3562]">🏞️ Libuao Lake &amp; Sablayan Adventure Camp</h4>
+          <p class="leading-relaxed">Home to one of the longest island-to-island ziplines in Asia, kayaking on tranquil Libuao Lake, and eco-adventure activities.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-100 space-y-1.5">
+          <h4 class="font-extrabold text-sm text-[#0d3562]">🐃 Mt. Iglit–Baco Natural Park</h4>
+          <p class="leading-relaxed">An ASEAN Heritage Park and protected sanctuary of the endemic Mindoro Tamaraw (<em>Bubalus mindorensis</em>) and ancestral home of the Mangyan indigenous communities.</p>
+        </div>
+      </div>
+      <div class="mt-5 pt-3 border-t flex justify-end">
+        <button onclick="closeTourismModal()" class="px-5 py-2 bg-[#0d3562] text-white rounded-lg hover:bg-blue-900 font-bold text-xs">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Encode / Edit SB Member + Portrait Photo Modal -->
+  <div id="memberModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border-t-4 border-amber-400">
+      <div class="flex justify-between items-center mb-4 pb-2 border-b">
+        <h2 id="memberModalTitle" class="text-lg font-extrabold text-[#0d3562]">Encode SB Council Member</h2>
+        <button onclick="closeMemberModal()" class="text-slate-400 hover:text-slate-600 font-bold text-2xl leading-none">&times;</button>
+      </div>
+      <form id="memberForm" onsubmit="saveMemberRecord(event)" class="space-y-3 text-sm">
+        <input type="hidden" id="mem_id" />
+        <input type="hidden" id="mem_existing_photo" />
+
+        <div>
+          <label class="block font-semibold mb-1 text-xs uppercase text-slate-600">Full Name (with Hon.) *</label>
+          <input type="text" id="mem_name" required placeholder="e.g. Hon. Edwin N. Mintu" class="w-full border border-slate-300 rounded-lg p-2" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1 text-xs uppercase text-slate-600">Position *</label>
+            <input type="text" id="mem_position" required placeholder="e.g. Vice-Mayor / SB Member" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1 text-xs uppercase text-slate-600">Display Order *</label>
+            <input type="number" id="mem_rank" required value="10" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold mb-1 text-xs uppercase text-slate-600">Committee Chairmanships / Role</label>
+          <textarea id="mem_committees" rows="2" placeholder="e.g. Chair, Committee on Finance & Appropriations" class="w-full border border-slate-300 rounded-lg p-2"></textarea>
+        </div>
+
+        <div class="bg-blue-50/70 p-3 rounded-lg border border-blue-200">
+          <label class="block font-semibold mb-1 text-xs uppercase text-[#0d3562]">Official Portrait Picture (JPG/PNG)</label>
+          <input type="file" id="mem_photo_file" accept="image/*" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-[#0d3562] file:text-white hover:file:bg-blue-900" />
+          <p id="memCurrentPhotoNote" class="text-xs text-[#0d3562] mt-1 hidden"></p>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t">
+          <button type="button" onclick="closeMemberModal()" class="px-4 py-2 border border-slate-300 rounded-lg hover:bg-slate-100">Cancel</button>
+          <button type="submit" id="saveMemberBtn" class="px-5 py-2 bg-[#0d3562] text-white rounded-lg hover:bg-blue-900 font-bold">Save Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Encode / Edit Facebook Newsfeed Update Modal -->
+  <div id="newsModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border-t-4 border-[#1877F2]">
+      <div class="flex justify-between items-center mb-4 pb-2 border-b">
+        <h2 class="text-lg font-extrabold text-[#0d3562]">Post Facebook News / Update</h2>
+        <button onclick="closeNewsModal()" class="text-slate-400 hover:text-slate-600 font-bold text-2xl leading-none">&times;</button>
+      </div>
+      <form id="newsForm" onsubmit="saveNewsPost(event)" class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label class="block font-bold text-xs text-slate-600 mb-1">Headline / Post Title *</label>
+          <input type="text" id="news_title" required placeholder="e.g. Public Hearing on Municipal Budget 2027" class="w-full border border-slate-300 rounded-lg p-2" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-xs text-slate-600 mb-1">Tag / Category</label>
+            <input type="text" id="news_category" value="Facebook News & Update" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block font-bold text-xs text-slate-600 mb-1">Post Date *</label>
+            <input type="date" id="news_date" required class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-xs text-slate-600 mb-1">Information / Post Caption *</label>
+          <textarea id="news_summary" rows="4" required placeholder="I-paste dito ang detalye o caption mula sa Facebook post..." class="w-full border border-slate-300 rounded-lg p-2"></textarea>
+        </div>
+        <div>
+          <label class="block font-bold text-xs text-slate-600 mb-1">Facebook Post Link (URL)</label>
+          <input type="url" id="news_fb_link" placeholder="https://www.facebook.com/..." class="w-full border border-slate-300 rounded-lg p-2" />
+        </div>
+        <div class="bg-blue-50 p-3 rounded-lg border border-blue-200">
+          <label class="block font-bold text-xs text-[#0d3562] mb-1">Upload Post Photo (JPG/PNG)</label>
+          <input type="file" id="news_image_file" accept="image/*" class="text-xs" />
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t">
+          <button type="button" onclick="closeNewsModal()" class="px-4 py-2 border border-slate-300 rounded-lg">Cancel</button>
+          <button type="submit" id="saveNewsBtn" class="px-5 py-2 bg-[#0d3562] text-white rounded-lg font-bold">Publish Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SABSIS Printable Report Modal (Admin Only) -->
+  <div id="printReportModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border-t-4 border-[#0d3562]">
+      <div class="flex justify-between items-center mb-4 pb-2 border-b">
+        <h2 class="text-lg font-extrabold text-[#0d3562]">🖨️ Generate SABSIS Legislative Report</h2>
+        <button onclick="closePrintReportModal()" class="text-slate-400 hover:text-slate-600 font-bold text-2xl leading-none">&times;</button>
+      </div>
+      <form onsubmit="generatePrintableReport(event)" class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label class="block font-bold text-xs text-slate-600 mb-1">Report Title *</label>
+          <input type="text" id="rep_title" required placeholder="e.g. Appropriation Ordinances (TO)" class="w-full border border-slate-300 rounded-lg p-2 font-semibold" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-xs text-slate-600 mb-1">Type of Law</label>
+            <select id="rep_type" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
+              <option value="ALL">All Types</option>
+              <option value="Ordinance">ORDINANCE</option>
+              <option value="Resolution">RESOLUTION</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-xs text-slate-600 mb-1">Classification</label>
+            <input type="text" id="rep_class" placeholder="e.g. APPROPRIATION (optional)" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-xs text-slate-600 mb-1">Date Approved (From)</label>
+            <input type="date" id="rep_from" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block font-bold text-xs text-slate-600 mb-1">Date Approved (To)</label>
+            <input type="date" id="rep_to" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t">
+          <button type="button" onclick="closePrintReportModal()" class="px-4 py-2 border border-slate-300 rounded-lg">Cancel</button>
+          <button type="submit" class="px-5 py-2 bg-[#0d3562] hover:bg-blue-900 text-white rounded-lg font-bold shadow">🖨️ Preview &amp; Print</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT LOGIC                                                      -->
+  <!-- ===================================================================== -->
+ <script>
+    // PALITAN ITO NG IYONG PUBLISHABLE KEY:
+    const SUPABASE_URL = 'https://khpwuztfmfcvlygrrzey.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_SZiXZkYNBaFS5Pa9OsAhng_XKW2oXl-';
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let allRecords = [];
+    let filteredRecords = [];
+    let allCommittees = [];
+    let allOfficials = [];
+    let isAdmin = false;
+
+    let currentPage = 1;
+    const rowsPerPage = 25;
+
+    function toggleMobileMenu() {
+      const drawer = document.getElementById('mobileMenuDrawer');
+      const openIcon = document.getElementById('hamburgerIcon');
+      const closeIcon = document.getElementById('closeMenuIcon');
+      if (!drawer) return;
+
+      const isHidden = drawer.classList.toggle('hidden');
+      if (openIcon) openIcon.classList.toggle('hidden', !isHidden);
+      if (closeIcon) closeIcon.classList.toggle('hidden', isHidden);
+    }
+
+    function closeMobileMenu() {
+      const drawer = document.getElementById('mobileMenuDrawer');
+      const openIcon = document.getElementById('hamburgerIcon');
+      const closeIcon = document.getElementById('closeMenuIcon');
+      if (drawer) drawer.classList.add('hidden');
+      if (openIcon) openIcon.classList.remove('hidden');
+      if (closeIcon) closeIcon.classList.add('hidden');
+    }
+
+    function switchView(viewName) {
+      closeMobileMenu();
+
+      ['home', 'legislation', 'calendar', 'committees', 'officials', 'about', 'sb-council', 'contact'].forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== viewName);
+      });
+
+      const homeBtn = document.getElementById('nav-home');
+      if (homeBtn) {
+        if (viewName === 'home') {
+          homeBtn.classList.add('bg-[#0d3562]', 'text-white');
+        } else {
+          homeBtn.classList.remove('bg-[#0d3562]', 'text-white');
+        }
+      }
+
+      if (viewName === 'sb-council') {
+        startCouncilAutoScroll();
+      } else {
+        pauseCouncilAutoScroll();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openLegislation(typeFilterValue) {
+      switchView('legislation');
+      document.getElementById('typeFilter').value = typeFilterValue;
+      resetAndFilter();
+    }
+
+    function openCalendarView() {
+      switchView('calendar');
+      renderCalendar();
+    }
+
+    function openCommitteeFilter(keyword) {
+      switchView('committees');
+      const input = document.getElementById('committeeSearch');
+      input.value = keyword;
+      renderCommittees();
+    }
+
+    function handleHeaderSearch(e) {
+      e.preventDefault();
+      const q = document.getElementById('headerSearchInput').value;
+      switchView('legislation');
+      document.getElementById('searchInput').value = q;
+      resetAndFilter();
+    }
+
+    function handleMobileSearch(e) {
+      e.preventDefault();
+      const q = document.getElementById('mobileSearchInput').value;
+      closeMobileMenu();
+      switchView('legislation');
+      document.getElementById('searchInput').value = q;
+      resetAndFilter();
+    }
+
+    async function checkAuthStatus() {
+      const { data: { session } } = await db.auth.getSession();
+      updateAdminUI(!!session);
+
+      db.auth.onAuthStateChange((_event, session) => {
+        updateAdminUI(!!session);
+        resetAndFilter();
+        renderCalendar();
+        renderOfficialsViews();
+        renderNewsSlide();
+      });
+    }
+
+    function updateAdminUI(loggedIn) {
+      isAdmin = loggedIn;
+      document.getElementById('adminBadge').classList.toggle('hidden', !loggedIn);
+      document.getElementById('importCsvBtn').classList.toggle('hidden', !loggedIn);
+      document.getElementById('addMeasureBtn').classList.toggle('hidden', !loggedIn);
+      document.getElementById('logoutBtn').classList.toggle('hidden', !loggedIn);
+      document.getElementById('actionsHeader').classList.toggle('hidden', !loggedIn);
+      document.getElementById('loginBtn').classList.toggle('hidden', loggedIn);
+
+      const repBtn = document.getElementById('printReportBtn');
+      if (repBtn) repBtn.classList.toggle('hidden', !loggedIn);
+
+      const addEvBtn = document.getElementById('addEventBtn');
+      if (addEvBtn) addEvBtn.classList.toggle('hidden', !loggedIn);
+
+      const encMemBtn = document.getElementById('encodeMemberBtn');
+      if (encMemBtn) encMemBtn.classList.toggle('hidden', !loggedIn);
+
+      const hallBtn = document.getElementById('editSessionHallPhotoBtn');
+      if (hallBtn) hallBtn.classList.toggle('hidden', !loggedIn);
+
+      const heroBgBtn = document.getElementById('editHomeHeroBgBtn');
+      if (heroBgBtn) heroBgBtn.classList.toggle('hidden', !loggedIn);
+
+      const newsBtn = document.getElementById('addNewsBtn');
+      if (newsBtn) newsBtn.classList.toggle('hidden', !loggedIn);
+    }
+
+    async function loginAdmin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('loginSubmitBtn');
+      const errBox = document.getElementById('loginError');
+      btn.disabled = true;
+      btn.innerText = 'Signing in...';
+      errBox.classList.add('hidden');
+
+      const { error } = await db.auth.signInWithPassword({
+        email: document.getElementById('login_email').value,
+        password: document.getElementById('login_password').value
+      });
+
+      btn.disabled = false;
+      btn.innerText = 'Sign In';
+
+      if (error) {
+        errBox.innerText = 'Mali ang email o password.';
+        errBox.classList.remove('hidden');
+      } else {
+        document.getElementById('loginForm').reset();
+        closeLoginModal();
+      }
+    }
+
+    async function logoutAdmin() {
+      await db.auth.signOut();
+    }
+
+    // =========================================================
+    // FACEBOOK NEWSFEED AUTO-SLIDER LOGIC
+    // =========================================================
+    let allNewsPosts = [];
+    let currentNewsIdx = 0;
+    let newsSliderTimer = null;
+
+    async function fetchNewsfeed() {
+      try {
+        const { data, error } = await db
+          .from('sb_newsfeed')
+          .select('*')
+          .order('post_date', { ascending: false })
+          .order('id', { ascending: false })
+          .limit(10);
+
+        if (error || !data || data.length === 0) {
+          console.warn('Newsfeed fallback triggered:', error?.message);
+          allNewsPosts = [{
+            id: 0,
+            title: '12th Sangguniang Bayan of Sablayan Official Updates',
+            category: 'Facebook News & Update',
+            post_date: '2026-11-30',
+            summary: 'Antabayanan ang mga pinakabagong ordinansa, resolusyon, at sesyon ng Sangguniang Bayan ng Sablayan.',
+            image_url: 'https://images.unsplash.com/photo-1577415124269-fc1140a69e91?auto=format&fit=crop&w=900&q=80',
+            fb_link: 'https://www.facebook.com'
+          }];
+        } else {
+          allNewsPosts = data;
+        }
+      } catch (err) {
+        console.error('Newsfeed error:', err);
+      }
+
+      currentNewsIdx = 0;
+      renderNewsSlide();
+      startNewsSlider();
+    }
+
+    function renderNewsSlide() {
+      const box = document.getElementById('newsSlideContent');
+      const dotsBox = document.getElementById('newsSlideDots');
+      if (!box) return;
+
+      if (allNewsPosts.length === 0) {
+        box.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No Facebook updates posted yet.</p>`;
+        if (dotsBox) dotsBox.innerHTML = '';
+        return;
+      }
+
+      const item = allNewsPosts[currentNewsIdx];
+      const imgUrl = item.image_url || 'https://images.unsplash.com/photo-1577415124269-fc1140a69e91?auto=format&fit=crop&w=900&q=80';
+
+      box.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center transition-all duration-500">
+          <div class="lg:col-span-5">
+            <div class="relative rounded-xl overflow-hidden border border-slate-200 shadow-sm h-56 sm:h-64 bg-slate-100">
+              <img src="${imgUrl}" alt="${item.title}" class="w-full h-full object-cover" />
+              <span class="absolute top-3 left-3 bg-[#1877F2] text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow">
+                ${item.category || 'Facebook Update'}
+              </span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-amber-600">📅 Posted: ${item.post_date || ''}</span>
+              ${(isAdmin && item.id !== 0) ? `<button onclick="deleteNewsPost(${item.id})" class="text-xs text-red-600 hover:underline font-bold">Delete Post</button>` : ''}
+            </div>
+            <h4 class="text-xl sm:text-2xl font-black text-[#0d3562] leading-snug">${item.title}</h4>
+            <p class="border-l-4 border-amber-400 pl-3.5 text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+              ${item.summary}
+            </p>
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              ${item.fb_link ? `
+                <a href="${item.fb_link}" target="_blank" class="inline-flex items-center gap-2 bg-[#1877F2] hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-full text-xs shadow transition">
+                  <span>f</span> View Original Post on Facebook &nearr;
+                </a>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (dotsBox) {
+        dotsBox.innerHTML = allNewsPosts.map((_, idx) => `
+          <button onclick="goToNewsSlide(${idx})" class="h-2 rounded-full transition-all ${idx === currentNewsIdx ? 'w-6 bg-[#0d3562]' : 'w-2 bg-slate-300 hover:bg-slate-400'}"></button>
+        `).join('');
+      }
+    }
+
+    function nextNewsSlide() {
+      if (allNewsPosts.length <= 1) return;
+      currentNewsIdx = (currentNewsIdx + 1) % allNewsPosts.length;
+      renderNewsSlide();
+    }
+
+    function prevNewsSlide() {
+      if (allNewsPosts.length <= 1) return;
+      currentNewsIdx = (currentNewsIdx - 1 + allNewsPosts.length) % allNewsPosts.length;
+      renderNewsSlide();
+    }
+
+    function goToNewsSlide(idx) {
+      currentNewsIdx = idx;
+      renderNewsSlide();
+    }
+
+    function startNewsSlider() {
+      pauseNewsSlider();
+      if (allNewsPosts.length > 1) {
+        newsSliderTimer = setInterval(nextNewsSlide, 5000);
+      }
+    }
+
+    function pauseNewsSlider() {
+      if (newsSliderTimer) {
+        clearInterval(newsSliderTimer);
+        newsSliderTimer = null;
+      }
+    }
+
+    function openNewsModal() {
+      document.getElementById('newsForm').reset();
+      document.getElementById('news_date').valueAsDate = new Date();
+      document.getElementById('newsModal').classList.replace('hidden', 'flex');
+    }
+
+    function closeNewsModal() {
+      document.getElementById('newsModal').classList.replace('flex', 'hidden');
+    }
+
+    async function saveNewsPost(e) {
+      e.preventDefault();
+      const btn = document.getElementById('saveNewsBtn');
+      btn.disabled = true;
+      btn.innerText = 'Publishing...';
+
+      let imageUrl = null;
+      const fileInput = document.getElementById('news_image_file');
+
+      if (fileInput && fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        const filePath = `newsfeed/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+        const { error: upErr } = await db.storage.from('legislative-pdfs').upload(filePath, file);
+        if (upErr) {
+          alert('Image Upload Error: ' + upErr.message);
+          btn.disabled = false;
+          btn.innerText = 'Publish Update';
+          return;
+        }
+        const { data: urlData } = db.storage.from('legislative-pdfs').getPublicUrl(filePath);
+        imageUrl = urlData.publicUrl;
+      }
+
+      const payload = {
+        title: document.getElementById('news_title').value,
+        category: document.getElementById('news_category').value || 'Facebook News & Update',
+        post_date: document.getElementById('news_date').value,
+        summary: document.getElementById('news_summary').value,
+        fb_link: document.getElementById('news_fb_link').value || null,
+        image_url: imageUrl
+      };
+
+      const { error } = await db.from('sb_newsfeed').insert([payload]);
+      btn.disabled = false;
+      btn.innerText = 'Publish Update';
+
+      if (error) {
+        alert('Error publishing update: ' + error.message);
+      } else {
+        closeNewsModal();
+        fetchNewsfeed();
+      }
+    }
+
+    async function deleteNewsPost(id) {
+      if (!confirm('Burahin ang news post na ito?')) return;
+      const { error } = await db.from('sb_newsfeed').delete().eq('id', id);
+      if (!error) fetchNewsfeed();
+    }
+
+    // =========================================================
+    // LEGISLATIVE RECORDS ARCHIVE LOGIC (AUTO-BATCH + LATEST FIRST)
+    // =========================================================
+    async function fetchRecords() {
+      let combinedRecords = [];
+      let from = 0;
+      const batchSize = 1000;
+      let hasMore = true;
+
+      while (hasMore) {
+        const { data, error } = await db
+          .from('legislative_records')
+          .select('*')
+          .order('date_enacted', { ascending: false, nullsFirst: false })
+          .order('series', { ascending: false, nullsFirst: false })
+          .order('id', { ascending: false })
+          .range(from, from + batchSize - 1);
+
+        if (error) {
+          console.error('Error fetching batch:', error.message);
+          break;
+        }
+
+        if (data && data.length > 0) {
+          combinedRecords = combinedRecords.concat(data);
+          from += batchSize;
+          if (data.length < batchSize) {
+            hasMore = false;
+          }
+        } else {
+          hasMore = false;
+        }
+      }
+
+      allRecords = combinedRecords;
+      populateSeriesDropdown(allRecords);
+      updateHomeWidgets(allRecords);
+      resetAndFilter();
+    }
+
+    function updateHomeWidgets(data) {
+      const ords = data.filter(r => (r.doc_type || '').trim().toLowerCase() === 'ordinance').length;
+      const ress = data.filter(r => (r.doc_type || '').trim().toLowerCase() === 'resolution').length;
+      const pdfs = data.filter(r => r.pdf_url).length;
+
+      document.getElementById('qaOrdCount').innerText = `${ords.toLocaleString()} records`;
+      document.getElementById('qaResCount').innerText = `${ress.toLocaleString()} records`;
+      document.getElementById('qaPdfCount').innerText = `${pdfs.toLocaleString()} files`;
+
+      const latestBox = document.getElementById('latestMeasuresWidget');
+      const sortedLatest = [...data].sort((a, b) => {
+        const dA = a.date_enacted || '0000-00-00';
+        const dB = b.date_enacted || '0000-00-00';
+        return dB.localeCompare(dA);
+      });
+
+      const latestTwo = sortedLatest.slice(0, 2);
+      if (latestTwo.length === 0) {
+        latestBox.innerHTML = `<p class="text-xs text-slate-400 py-4">No measures encoded yet.</p>`;
+        return;
+      }
+      latestBox.innerHTML = latestTwo.map(item => `
+        <div onclick="openDetailModal(${item.id})" class="cursor-pointer py-3 px-2 hover:bg-blue-50/70 transition">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-blue-100 text-[#0d3562]">${item.doc_type} - ${item.doc_number}</span>
+            <span class="text-[11px] text-slate-400">${item.date_enacted || ''}</span>
+          </div>
+          <p class="text-xs font-extrabold text-slate-800 mt-1.5 line-clamp-2">${item.title}</p>
+        </div>
+      `).join('');
+    }
+
+    function populateSeriesDropdown(data) {
+      const seriesSelect = document.getElementById('seriesFilter');
+      const uniqueSeries = [...new Set(data.map(r => r.series).filter(Boolean))].sort((a, b) => b - a);
+      seriesSelect.innerHTML = `<option value="ALL">All Series / Years</option>` + 
+        uniqueSeries.map(s => `<option value="${s}">Series of ${s}</option>`).join('');
+    }
+
+    function resetAndFilter() {
+      currentPage = 1;
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const typeVal = document.getElementById('typeFilter').value.trim().toLowerCase();
+      const seriesVal = document.getElementById('seriesFilter').value.trim();
+      const statusVal = document.getElementById('statusFilter').value.trim().toLowerCase();
+
+      filteredRecords = allRecords.filter(rec => {
+        const recType = (rec.doc_type || '').trim().toLowerCase();
+        const recStatus = (rec.status || '').trim().toLowerCase();
+
+        // Public search: 8 core fields lang; Admin search: kasama lahat ng fields
+        const matchesQuery = !q ||
+          (rec.doc_number && rec.doc_number.toLowerCase().includes(q)) ||
+          (rec.title && rec.title.toLowerCase().includes(q)) ||
+          (rec.classification && rec.classification.toLowerCase().includes(q)) ||
+          (rec.author && rec.author.toLowerCase().includes(q)) ||
+          (rec.sponsored_by && rec.sponsored_by.toLowerCase().includes(q)) ||
+          (rec.introduced_by && rec.introduced_by.toLowerCase().includes(q)) ||
+          (isAdmin && (
+            (rec.subject_matter && rec.subject_matter.toLowerCase().includes(q)) ||
+            (rec.category && rec.category.toLowerCase().includes(q)) ||
+            (rec.code && rec.code.toLowerCase().includes(q)) ||
+            (rec.motioned_by && rec.motioned_by.toLowerCase().includes(q)) ||
+            (rec.seconded_by && rec.seconded_by.toLowerCase().includes(q)) ||
+            (rec.committee && rec.committee.toLowerCase().includes(q))
+          ));
+        
+        const matchesType = 
+          typeVal === 'all' || 
+          (typeVal === 'pdf_only' && !!rec.pdf_url) || 
+          recType === typeVal;
+        
+        const matchesSeries = seriesVal.toLowerCase() === 'all' || String(rec.series || '').trim() === seriesVal;
+        const matchesStatus = statusVal === 'all' || recStatus === statusVal;
+
+        return matchesQuery && matchesType && matchesSeries && matchesStatus;
+      });
+
+      renderTable();
+    }
+
+    function changePage(delta) {
+      const totalPages = Math.ceil(filteredRecords.length / rowsPerPage) || 1;
+      currentPage = Math.min(Math.max(1, currentPage + delta), totalPages);
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('recordsTableBody');
+      const total = filteredRecords.length;
+      const totalPages = Math.ceil(total / rowsPerPage) || 1;
+      const startIdx = (currentPage - 1) * rowsPerPage;
+      const endIdx = Math.min(startIdx + rowsPerPage, total);
+      const pageItems = filteredRecords.slice(startIdx, endIdx);
+
+      document.getElementById('paginationInfo').innerText = total === 0 
+        ? 'Showing 0 records' 
+        : `Showing ${startIdx + 1} to ${endIdx} of ${total.toLocaleString()} records`;
+      document.getElementById('pageIndicator').innerText = `Page ${currentPage} of ${totalPages.toLocaleString()}`;
+      document.getElementById('prevPageBtn').disabled = currentPage <= 1;
+      document.getElementById('nextPageBtn').disabled = currentPage >= totalPages;
+
+      if (pageItems.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">No matching legislative records found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = pageItems.map(rec => {
+        const isOrd = (rec.doc_type || '').trim().toLowerCase() === 'ordinance';
+        const isAppr = (rec.status || '').trim().toLowerCase() === 'approved';
+        return `
+        <tr class="hover:bg-blue-50/40 transition">
+          <td class="py-3.5 px-4 align-top whitespace-nowrap">
+            <span class="inline-block px-2 py-0.5 text-[11px] font-bold rounded ${isOrd ? 'bg-blue-100 text-[#0d3562]' : 'bg-amber-100 text-amber-900'}">
+              ${rec.doc_type}
+            </span>
+            <div class="font-extrabold text-slate-900 mt-1">${rec.doc_number}</div>
+            ${rec.series ? `<div class="text-xs text-slate-500">Series of ${rec.series}</div>` : ''}
+          </td>
+          <td class="py-3.5 px-4 align-top max-w-md">
+            <p class="text-slate-800 font-medium leading-snug cursor-pointer hover:text-[#0d3562]" onclick="openDetailModal(${rec.id})">${rec.title}</p>
+            ${(isAdmin && rec.subject_matter) ? `<p class="text-xs text-slate-500 mt-1 line-clamp-2">${rec.subject_matter}</p>` : ''}
+            <button onclick="openDetailModal(${rec.id})" class="text-[11px] text-[#0d3562] hover:underline font-semibold mt-1">View Full Details &rarr;</button>
+          </td>
+          <td class="py-3.5 px-4 align-top text-xs">
+            <div class="font-semibold text-slate-700">${rec.classification || '-'}</div>
+            ${isAdmin ? `
+              ${rec.category ? `<div class="text-slate-500">${rec.category}</div>` : ''}
+              ${rec.code ? `<span class="inline-block mt-1 px-1.5 py-0.5 bg-slate-100 text-slate-600 rounded font-mono text-[10px]">${rec.code}</span>` : ''}
+            ` : ''}
+          </td>
+          <td class="py-3.5 px-4 align-top text-xs">
+            <div class="font-bold text-slate-800">${rec.author || '-'}</div>
+            ${rec.sponsored_by ? `<div class="text-slate-500">Sponsor: ${rec.sponsored_by}</div>` : ''}
+            ${rec.introduced_by ? `<div class="text-slate-500">Intro: ${rec.introduced_by}</div>` : ''}
+          </td>
+          <td class="py-3.5 px-4 align-top whitespace-nowrap">
+            <div class="text-slate-600 text-xs mb-1">${rec.date_enacted || 'No date'}</div>
+            <span class="px-2 py-0.5 text-[11px] font-bold rounded-full ${isAppr ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+              ${rec.status}
+            </span>
+          </td>
+          <td class="py-3.5 px-4 align-top whitespace-nowrap">
+            ${rec.pdf_url 
+              ? `<a href="${rec.pdf_url}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1 bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 rounded text-xs font-bold">📄 PDF</a>` 
+              : `<span class="text-xs text-slate-400">None</span>`
+            }
+          </td>
+          ${isAdmin ? `
+            <td class="py-3.5 px-4 align-top whitespace-nowrap text-right space-x-1">
+              <button onclick="openEditModal(${rec.id})" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-xs font-semibold">Edit</button>
+              <button onclick="deleteRecord(${rec.id}, '${rec.doc_number.replace(/'/g, "\\'")}')" class="px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-600 rounded text-xs font-semibold">Delete</button>
+            </td>
+          ` : ''}
+        </tr>
+      `;}).join('');
+    }
+
+    // VIEW FULL DETAILS MODAL:
+    // - Kapag ADMIN login: kita ang BUONG legislative measure (lahat ng fields)
+    // - Kapag PUBLIC: 8 fields lang ang kita
+    function openDetailModal(id) {
+      const rec = allRecords.find(r => r.id === id);
+      if (!rec) return;
+
+      document.getElementById('detBadge').innerText = `${rec.doc_type} ${rec.series ? '• Series of ' + rec.series : ''}`;
+      document.getElementById('detDocNo').innerText = rec.doc_number;
+
+      if (isAdmin) {
+        // FULL LEGISLATIVE MEASURE VIEW PARA SA ADMIN
+        document.getElementById('detailContent').innerHTML = `
+          <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+            <p class="text-xs uppercase font-bold text-slate-400">Title</p>
+            <p class="font-semibold text-slate-900 mt-1 leading-relaxed">${rec.title}</p>
+          </div>
+          ${rec.subject_matter ? `<div><strong class="text-slate-500">Subject Matter:</strong> ${rec.subject_matter}</div>` : ''}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <div><strong class="text-slate-500">Classification:</strong> ${rec.classification || '-'}</div>
+            <div><strong class="text-slate-500">Category:</strong> ${rec.category || '-'}</div>
+            <div><strong class="text-slate-500">Archive Code:</strong> ${rec.code || '-'}</div>
+            <div><strong class="text-slate-500">Status:</strong> <span class="font-bold text-emerald-700">${rec.status || '-'}</span></div>
+            <div><strong class="text-slate-500">Authored By:</strong> ${rec.author || '-'}</div>
+            <div><strong class="text-slate-500">Introduced By:</strong> ${rec.introduced_by || '-'}</div>
+            <div><strong class="text-slate-500">Motioned By:</strong> ${rec.motioned_by || '-'}</div>
+            <div><strong class="text-slate-500">Seconded By:</strong> ${rec.seconded_by || '-'}</div>
+            <div><strong class="text-slate-500">Sponsored By:</strong> ${rec.sponsored_by || '-'}</div>
+            <div><strong class="text-slate-500">Committee:</strong> ${rec.committee || '-'}</div>
+            <div><strong class="text-slate-500">Date Approved:</strong> ${rec.date_enacted || '-'}</div>
+            <div><strong class="text-slate-500">Date Indorsed:</strong> ${rec.date_indorsed || '-'}</div>
+          </div>
+          ${rec.remarks ? `<div class="pt-2"><strong class="text-slate-500">Remarks:</strong> ${rec.remarks}</div>` : ''}
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <strong class="text-slate-500">Document:</strong>
+              ${rec.pdf_url 
+                ? `<a href="${rec.pdf_url}" target="_blank" class="inline-block ml-2 px-4 py-2 bg-red-600 text-white font-bold rounded-lg text-xs hover:bg-red-700">📄 Open Official Scanned Copy (PDF)</a>` 
+                : `<span class="text-slate-400 italic ml-1">None</span>`}
+            </div>
+            <button onclick="closeDetailModal(); openEditModal(${rec.id});" class="px-3.5 py-2 bg-[#0d3562] hover:bg-blue-900 text-white font-bold rounded-lg text-xs">
+              ✎ Edit Measure
+            </button>
+          </div>
+        `;
+      } else {
+        // LIMITED PUBLIC VIEW (8 FIELDS ONLY)
+        document.getElementById('detailContent').innerHTML = `
+          <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+            <p class="text-xs uppercase font-bold text-slate-400">Title</p>
+            <p class="font-semibold text-slate-900 mt-1 leading-relaxed">${rec.title}</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <div><strong class="text-slate-500">Classification:</strong> ${rec.classification || '-'}</div>
+            <div><strong class="text-slate-500">Date &amp; Status:</strong> ${rec.date_enacted || '-'} • <span class="font-bold text-emerald-700">${rec.status || '-'}</span></div>
+            <div><strong class="text-slate-500">Authored By:</strong> ${rec.author || '-'}</div>
+            <div><strong class="text-slate-500">Sponsored By:</strong> ${rec.sponsored_by || '-'}</div>
+            <div class="sm:col-span-2"><strong class="text-slate-500">Introduced By:</strong> ${rec.introduced_by || '-'}</div>
+          </div>
+          <div class="pt-3 border-t border-slate-100">
+            <strong class="text-slate-500">Document:</strong>
+            ${rec.pdf_url 
+              ? `<a href="${rec.pdf_url}" target="_blank" class="inline-block ml-2 px-4 py-2 bg-red-600 text-white font-bold rounded-lg text-xs hover:bg-red-700">📄 Open Official Scanned Copy (PDF)</a>` 
+              : `<span class="text-slate-400 italic ml-1">None</span>`}
+          </div>
+        `;
+      }
+
+      document.getElementById('detailModal').classList.replace('hidden', 'flex');
+    }
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.replace('flex', 'hidden');
+    }
+
+    // =========================================================
+    // SABSIS PRINTABLE REPORT GENERATOR (ADMIN ONLY + A4 LETTERHEAD)
+    // =========================================================
+    function openPrintReportModal() {
+      if (!isAdmin) return;
+      const currentType = document.getElementById('typeFilter').value;
+      document.getElementById('rep_type').value = (currentType === 'Ordinance' || currentType === 'Resolution') ? currentType : 'ALL';
+      document.getElementById('rep_title').value = currentType === 'Ordinance' ? 'Municipal Ordinances Report' : currentType === 'Resolution' ? 'Municipal Resolutions Report' : 'Legislative Measures Report';
+      document.getElementById('printReportModal').classList.replace('hidden', 'flex');
+    }
+
+    function closePrintReportModal() {
+      document.getElementById('printReportModal').classList.replace('flex', 'hidden');
+    }
+
+    function formatReportDateRange(fromStr, toStr) {
+      const opts = { year: 'numeric', month: 'long', day: 'numeric' };
+      if (fromStr && toStr) {
+        const d1 = new Date(fromStr + 'T00:00:00').toLocaleDateString('en-US', opts);
+        const d2 = new Date(toStr + 'T00:00:00').toLocaleDateString('en-US', opts);
+        return `${d1} - ${d2}`;
+      }
+      if (fromStr) return `From ${new Date(fromStr + 'T00:00:00').toLocaleDateString('en-US', opts)}`;
+      if (toStr) return `Up to ${new Date(toStr + 'T00:00:00').toLocaleDateString('en-US', opts)}`;
+      return 'All Dates';
+    }
+
+    function formatShortDate(dateStr) {
+      if (!dateStr) return '-';
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d)) return dateStr;
+      return `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;
+    }
+
+    function generatePrintableReport(e) {
+      e.preventDefault();
+      if (!isAdmin) return;
+
+      const reportTitle = document.getElementById('rep_title').value.trim();
+      const repType = document.getElementById('rep_type').value.trim().toLowerCase();
+      const repClass = document.getElementById('rep_class').value.trim().toLowerCase();
+      const repFrom = document.getElementById('rep_from').value;
+      const repTo = document.getElementById('rep_to').value;
+
+      const reportRows = allRecords.filter(rec => {
+        const matchType = repType === 'all' || (rec.doc_type || '').trim().toLowerCase() === repType;
+        const matchClass = !repClass || (rec.classification || '').toLowerCase().includes(repClass);
+        const matchFrom = !repFrom || (rec.date_enacted && rec.date_enacted >= repFrom);
+        const matchTo = !repTo || (rec.date_enacted && rec.date_enacted <= repTo);
+        return matchType && matchClass && matchFrom && matchTo;
+      });
+
+      if (reportRows.length === 0) {
+        alert('Walang nahanap na records sa napiling filter at date range.');
+        return;
+      }
+
+      const dateSubtitle = formatReportDateRange(repFrom, repTo);
+      const rowsHtml = reportRows.map(r => `
+        <tr>
+          <td>${(r.doc_type || '').toUpperCase()}</td>
+          <td>${(r.classification || '-').toUpperCase()}</td>
+          <td>${r.doc_number || '-'}</td>
+          <td class="title-col">${(r.title || '').toUpperCase()}</td>
+          <td class="date-col">${formatShortDate(r.date_enacted)}</td>
+        </tr>
+      `).join('');
+
+      const printWin = window.open('', '_blank', 'width=1050,height=800');
+      printWin.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>${reportTitle}</title>
+          <style>
+            @page { size: A4 portrait; margin: 0.35in 0.45in; }
+            body { font-family: Arial, Helvetica, sans-serif; color: #000; margin: 0; padding: 0; }
+
+            /* EXACT SB TEMPLATE LETTERHEAD A4 */
+            .letterhead-wrap {
+              display: flex;
+              align-items: flex-start;
+              justify-content: space-between;
+              padding-bottom: 8px;
+            }
+            .lh-left {
+              display: flex;
+              align-items: center;
+              gap: 10px;
+              flex: 1;
+            }
+            .lh-seals {
+              display: flex;
+              align-items: center;
+              gap: 6px;
+              flex-shrink: 0;
+            }
+            .lh-seals img {
+              width: 72px;
+              height: 72px;
+              object-fit: contain;
+            }
+            .lh-center-text {
+              text-align: center;
+              line-height: 1.22;
+              padding-top: 4px;
+              flex: 1;
+            }
+            .lh-center-text .l1 { font-size: 10.5pt; font-weight: normal; }
+            .lh-center-text .l2 { font-size: 10.5pt; font-weight: normal; }
+            .lh-center-text .l3 { font-size: 10.5pt; font-weight: bold; }
+            .lh-center-text .l4 { font-size: 10pt; font-weight: normal; }
+            .lh-center-text .l5 { font-size: 10.5pt; font-weight: bold; letter-spacing: 0.2px; }
+
+            .lh-doc-control {
+              font-size: 6.5pt;
+              line-height: 1.35;
+              text-align: left;
+              min-width: 175px;
+              padding-left: 8px;
+            }
+            .lh-doc-control table {
+              width: auto;
+              margin: 0;
+              border-collapse: collapse;
+              font-size: 6.5pt;
+            }
+            .lh-doc-control td {
+              border: none;
+              padding: 0 6px 0 0;
+              vertical-align: top;
+            }
+            .lh-doc-control td.lbl {
+              font-weight: bold;
+            }
+            .lh-divider {
+              border: none;
+              border-top: 4.5px solid #000;
+              margin: 4px 0 16px 0;
+            }
+
+            /* REPORT TITLE & DATA TABLE */
+            .report-header { text-align: center; margin-bottom: 14px; }
+            .report-header h1 { font-size: 14pt; font-weight: bold; margin: 0 0 3px 0; }
+            .report-header p { font-size: 10.5pt; margin: 0; }
+
+            table.data-table { width: 100%; border-collapse: collapse; font-size: 9pt; margin-bottom: 30px; }
+            table.data-table th { border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; padding: 6px 5px; text-align: left; font-weight: bold; }
+            table.data-table td { padding: 7px 5px; vertical-align: top; border-bottom: 0.5px solid #ddd; }
+            .title-col { width: 46%; line-height: 1.35; }
+            .date-col { white-space: nowrap; text-align: right; }
+            th.date-col { text-align: right; }
+
+            /* SIGNATORIES & FOOTER */
+            .signatories { display: flex; justify-content: space-between; margin-top: 35px; padding: 0 12px; font-size: 9.5pt; page-break-inside: avoid; }
+            .sig-block { width: 46%; }
+            .sig-label { margin-bottom: 26px; }
+            .sig-name { font-weight: bold; text-transform: uppercase; }
+            .sig-role { display: flex; gap: 35px; font-size: 8.5pt; margin-top: 2px; }
+            .footer-bar { margin-top: 35px; border-top: 1px solid #000; padding-top: 4px; display: flex; justify-content: space-between; font-size: 8pt; font-weight: bold; }
+          </style>
+        </head>
+        <body>
+          <!-- OFFICIAL SABSIS A4 LETTERHEAD -->
+          <div class="letterhead-wrap">
+            <div class="lh-left">
+              <div class="lh-seals">
+                <img src="https://khpwuztfmfcvlygrrzey.supabase.co/storage/v1/object/public/legislative-pdfs/seals/lgu-seal.jpg" alt="Municipality of Sablayan Seal" />
+                <img src="https://khpwuztfmfcvlygrrzey.supabase.co/storage/v1/object/public/legislative-pdfs/seals/sb-seal.jpg" alt="Sangguniang Bayan Seal" />
+              </div>
+              <div class="lh-center-text">
+                <div class="l1">Republic of the Philippines</div>
+                <div class="l2">Province of Occidental Mindoro</div>
+                <div class="l3">Municipality of Sablayan</div>
+                <div class="l4">o0o</div>
+                <div class="l5">OFFICE OF THE SANGGUNIANG BAYAN</div>
+              </div>
+            </div>
+
+            <div class="lh-doc-control">
+              <table>
+                <tr><td class="lbl">Code</td><td>MGSBY-OSSB-LED-SABSISAOR</td></tr>
+                <tr><td class="lbl">Effectivity</td><td>August 1, 2024</td></tr>
+                <tr><td class="lbl">Version</td><td>1</td></tr>
+              </table>
+            </div>
+          </div>
+          <hr class="lh-divider" />
+
+          <!-- REPORT BODY -->
+          <div class="report-header">
+            <h1>${reportTitle}</h1>
+            <p>${dateSubtitle}</p>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Type of law</th>
+                <th>Classification</th>
+                <th>No</th>
+                <th>Title</th>
+                <th class="date-col">Date Approved</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+
+          <div class="signatories">
+            <div class="sig-block">
+              <div class="sig-label">Prepared by:</div>
+              <div class="sig-name">ROMEL D. NEYPES / JO GABRIELLE C. VIAÑA</div>
+              <div class="sig-role"><span>LLSA II</span><span>Admin Assistant</span></div>
+            </div>
+            <div class="sig-block">
+              <div class="sig-label">Noted by:</div>
+              <div class="sig-name">ARNOLD V. ARANDA</div>
+              <div class="sig-role"><span>SB Secretary</span></div>
+            </div>
+          </div>
+
+          <div class="footer-bar">
+            <span>SABSIS GENERATED REPORT:</span>
+            <span>Total Records: ${reportRows.length}</span>
+          </div>
+
+          <script>
+            window.onload = function() {
+              setTimeout(function() { window.print(); }, 300);
+            };
+          <\/script>
+        </body>
+        </html>
+      `);
+      printWin.document.close();
+      closePrintReportModal();
+    }
+
+    // =========================================================
+    // COMMITTEES LOGIC
+    // =========================================================
+    async function fetchCommittees() {
+      const { data, error } = await db
+        .from('sb_committees')
+        .select('*')
+        .order('sort_order', { ascending: true });
+
+      if (!error && data) {
+        allCommittees = data;
+        renderCommittees();
+      }
+    }
+
+    function renderCommittees() {
+      const q = (document.getElementById('committeeSearch')?.value || '').toLowerCase();
+      const grid = document.getElementById('committeesGrid');
+      if (!grid) return;
+
+      const filtered = allCommittees.filter(c =>
+        c.committee_name.toLowerCase().includes(q) ||
+        c.chair.toLowerCase().includes(q) ||
+        (c.vice_chair && c.vice_chair.toLowerCase().includes(q)) ||
+        (c.members && c.members.toLowerCase().includes(q)) ||
+        (c.legislative_staff && c.legislative_staff.toLowerCase().includes(q))
+      );
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p class="text-slate-500 text-sm col-span-2">No matching committees found.</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(c => `
+        <div class="bg-white p-5 rounded-2xl shadow-sm border-l-4 ${c.committee_type === 'Special Committee' ? 'border-amber-400' : 'border-[#0d3562]'} border-y border-r border-slate-200 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 text-[10px] uppercase font-bold rounded ${c.committee_type === 'Special Committee' ? 'bg-amber-100 text-amber-900' : 'bg-blue-100 text-[#0d3562]'}">
+              ${c.committee_type}
+            </span>
+            <h3 class="text-sm font-extrabold text-slate-900 mt-2 leading-snug">${c.committee_name}</h3>
+            
+            <div class="mt-4 space-y-1.5 text-xs">
+              <p><span class="font-bold text-[#0d3562]">Chair:</span> <span class="font-semibold text-slate-800">${c.chair}</span></p>
+              <p><span class="font-bold text-sky-800">Vice Chair:</span> <span class="text-slate-700">${c.vice_chair || '-'}</span></p>
+              <p><span class="font-bold text-slate-600">Members:</span> <span class="text-slate-600">${c.members || '-'}</span></p>
+            </div>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-slate-100 flex justify-between items-center text-[11px] text-slate-500">
+            <span>Legislative Staff:</span>
+            <span class="font-bold text-slate-700">${c.legislative_staff || '-'}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================
+    // SB MEMBERS + AUTO-CAROUSEL + PHOTO UPLOAD LOGIC
+    // =========================================================
+    let councilAutoTimer = null;
+
+    async function fetchOfficials() {
+      const { data, error } = await db
+        .from('sb_officials')
+        .select('*')
+        .order('rank_order', { ascending: true });
+
+      if (!error && data) {
+        allOfficials = data;
+        renderOfficialsViews();
+      }
+    }
+
+    function renderOfficialsViews() {
+      const fallbackAvatar = 'https://ui-avatars.com/api/?background=e2e8f0&color=0d3562&size=300&bold=true&name=';
+
+      const track = document.getElementById('councilCarouselTrack');
+      if (track) {
+        track.innerHTML = allOfficials.map(off => {
+          const imgSrc = off.photo_url || (fallbackAvatar + encodeURIComponent(off.full_name.replace('Hon. ', '')));
+          return `
+            <div class="w-40 sm:w-44 shrink-0 bg-slate-50 rounded-xl border border-slate-200 overflow-hidden shadow-sm relative group">
+              <div class="h-44 bg-gradient-to-b from-slate-100 to-slate-200 overflow-hidden">
+                <img src="${imgSrc}" alt="${off.full_name}" class="w-full h-full object-cover object-top group-hover:scale-105 transition duration-300" />
+              </div>
+              <div class="bg-[#0d3562] text-white px-2 py-2 text-center border-t-2 border-amber-400">
+                <div class="text-[11px] font-extrabold leading-tight truncate" title="${off.full_name}">${off.full_name}</div>
+                <div class="text-[10px] text-amber-300 font-semibold mt-0.5 truncate">${off.position}</div>
+              </div>
+              ${isAdmin ? `
+                <div class="absolute top-1.5 right-1.5 flex gap-1">
+                  <button onclick="openEditMemberModal(${off.id})" class="bg-amber-400 hover:bg-amber-300 text-[#0d3562] text-[10px] font-extrabold px-2 py-0.5 rounded shadow">✎ Edit</button>
+                  <button onclick="deleteMemberRecord(${off.id})" class="bg-red-600 hover:bg-red-700 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow">✕</button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      const grid = document.getElementById('officialsGrid');
+      if (grid) {
+        grid.innerHTML = allOfficials.map(off => {
+          const imgSrc = off.photo_url || (fallbackAvatar + encodeURIComponent(off.full_name.replace('Hon. ', '')));
+          return `
+            <div class="bg-white p-5 rounded-2xl shadow-sm border-t-4 ${off.rank_order === 1 ? 'border-amber-400' : 'border-[#0d3562]'} border-x border-b border-slate-200 flex items-center gap-4">
+              <img src="${imgSrc}" alt="${off.full_name}" class="w-16 h-16 rounded-full object-cover object-top border-2 border-[#0d3562] shrink-0" />
+              <div class="min-w-0 flex-1">
+                <span class="inline-block px-2.5 py-0.5 bg-blue-50 text-[#0d3562] border border-blue-200 text-[11px] font-bold rounded-full mb-1">
+                  ${off.position}
+                </span>
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">${off.full_name}</h3>
+                <p class="text-xs text-slate-500 mt-1 line-clamp-2">${off.committees || 'Member'}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function scrollCouncilCarousel(direction) {
+      const track = document.getElementById('councilCarouselTrack');
+      if (!track) return;
+      const step = 190;
+      if (direction > 0 && track.scrollLeft + track.clientWidth >= track.scrollWidth - 5) {
+        track.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        track.scrollBy({ left: direction * step, behavior: 'smooth' });
+      }
+    }
+
+    function startCouncilAutoScroll() {
+      pauseCouncilAutoScroll();
+      councilAutoTimer = setInterval(() => {
+        const track = document.getElementById('councilCarouselTrack');
+        if (track && track.scrollWidth > track.clientWidth) {
+          scrollCouncilCarousel(1);
+        }
+      }, 2800);
+    }
+
+    function pauseCouncilAutoScroll() {
+      if (councilAutoTimer) {
+        clearInterval(councilAutoTimer);
+        councilAutoTimer = null;
+      }
+    }
+
+    function openMemberModal() {
+      document.getElementById('memberForm').reset();
+      document.getElementById('mem_id').value = '';
+      document.getElementById('mem_existing_photo').value = '';
+      document.getElementById('memCurrentPhotoNote').classList.add('hidden');
+      document.getElementById('memberModalTitle').innerText = 'Encode SB Council Member';
+      document.getElementById('memberModal').classList.replace('hidden', 'flex');
+    }
+
+    function openEditMemberModal(id) {
+      const off = allOfficials.find(o => o.id === id);
+      if (!off) return;
+
+      document.getElementById('mem_id').value = off.id;
+      document.getElementById('mem_name').value = off.full_name;
+      document.getElementById('mem_position').value = off.position;
+      document.getElementById('mem_rank').value = off.rank_order || 10;
+      document.getElementById('mem_committees').value = off.committees || '';
+      document.getElementById('mem_existing_photo').value = off.photo_url || '';
+      document.getElementById('mem_photo_file').value = '';
+
+      const note = document.getElementById('memCurrentPhotoNote');
+      if (off.photo_url) {
+        note.innerText = '✓ May naka-upload nang picture. Pumili lang ng bago kung papalitan.';
+        note.classList.remove('hidden');
+      } else {
+        note.classList.add('hidden');
+      }
+
+      document.getElementById('memberModalTitle').innerText = 'Edit SB Member & Picture';
+      document.getElementById('memberModal').classList.replace('hidden', 'flex');
+    }
+
+    function closeMemberModal() {
+      document.getElementById('memberModal').classList.replace('flex', 'hidden');
+    }
+
+    async function saveMemberRecord(e) {
+      e.preventDefault();
+      const btn = document.getElementById('saveMemberBtn');
+      btn.disabled = true;
+      btn.innerText = 'Saving...';
+
+      const id = document.getElementById('mem_id').value;
+      let photoUrl = document.getElementById('mem_existing_photo').value || null;
+      const fileInput = document.getElementById('mem_photo_file');
+
+      if (fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        const filePath = `members/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+        const { error: upErr } = await db.storage.from('legislative-pdfs').upload(filePath, file);
+        if (upErr) {
+          alert('Photo Upload Error: ' + upErr.message);
+          btn.disabled = false;
+          btn.innerText = 'Save Member';
+          return;
+        }
+        const { data: urlData } = db.storage.from('legislative-pdfs').getPublicUrl(filePath);
+        photoUrl = urlData.publicUrl;
+      }
+
+      const payload = {
+        full_name: document.getElementById('mem_name').value,
+        position: document.getElementById('mem_position').value,
+        rank_order: parseInt(document.getElementById('mem_rank').value) || 10,
+        committees: document.getElementById('mem_committees').value || 'Member',
+        photo_url: photoUrl
+      };
+
+      let error;
+      if (id) {
+        ({ error } = await db.from('sb_officials').update(payload).eq('id', id));
+      } else {
+        ({ error } = await db.from('sb_officials').insert([payload]));
+      }
+
+      btn.disabled = false;
+      btn.innerText = 'Save Member';
+      if (error) {
+        alert('Error saving member: ' + error.message);
+      } else {
+        closeMemberModal();
+        fetchOfficials();
+      }
+    }
+
+    async function deleteMemberRecord(id) {
+      if (!confirm('Sigurado ka bang gusto mong burahin ang SB Member na ito?')) return;
+      const { error } = await db.from('sb_officials').delete().eq('id', id);
+      if (!error) fetchOfficials();
+    }
+
+    async function fetchPortalSettings() {
+      const { data } = await db.from('sb_settings').select('*');
+      if (!data) return;
+      data.forEach(item => {
+        if (item.key === 'session_hall_photo' && item.value) {
+          const img = document.getElementById('sbSessionHallImg');
+          if (img) img.src = item.value;
+        }
+        if (item.key === 'home_hero_bg' && item.value) {
+          const heroBg = document.getElementById('homeHeroBg');
+          if (heroBg) heroBg.style.backgroundImage = `url('${item.value}')`;
+        }
+      });
+    }
+
+    async function uploadSessionHallPhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const filePath = `seals/session_hall_${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const { error: upErr } = await db.storage.from('legislative-pdfs').upload(filePath, file);
+      if (upErr) {
+        alert('Upload error: ' + upErr.message);
+        return;
+      }
+      const { data: urlData } = db.storage.from('legislative-pdfs').getPublicUrl(filePath);
+      await db.from('sb_settings').upsert({ key: 'session_hall_photo', value: urlData.publicUrl });
+      document.getElementById('sbSessionHallImg').src = urlData.publicUrl;
+      alert('✓ Napalitan na ang SB Session Hall photo!');
+    }
+
+    async function uploadHomeHeroBg(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const filePath = `seals/home_hero_${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const { error: upErr } = await db.storage.from('legislative-pdfs').upload(filePath, file);
+      if (upErr) {
+        alert('Upload error: ' + upErr.message);
+        return;
+      }
+      const { data: urlData } = db.storage.from('legislative-pdfs').getPublicUrl(filePath);
+      await db.from('sb_settings').upsert({ key: 'home_hero_bg', value: urlData.publicUrl });
+      document.getElementById('homeHeroBg').style.backgroundImage = `url('${urlData.publicUrl}')`;
+      alert('✓ Napalitan na ang Homepage Hero Background!');
+    }
+
+    // =========================================================
+    // CSV BULK IMPORT & RECORD CRUD + DYNAMIC CLASSIFICATION
+    // =========================================================
+    function updateClassificationOptions(selectedVal = '') {
+      const docType = (document.getElementById('doc_type').value || '').trim().toLowerCase();
+      const classSelect = document.getElementById('classification');
+      if (!classSelect) return;
+
+      const optionsByType = {
+        ordinance: [
+          'TAX',
+          'APPROPRIATION',
+          'SPECIAL',
+          'GENERAL'
+        ],
+        resolution: [
+          'SOCIAL DEVELOPMENT MEASURE (SDM)',
+          'GENERAL GOVERNMENT MEASURE (GGM)',
+          'ECONOMIC DEVELOPMENT MEASURE (EDM)'
+        ]
+      };
+
+      const list = optionsByType[docType] || [];
+      let html = `<option value="">-- Select Classification --</option>` +
+        list.map(opt => `<option value="${opt}">${opt}</option>`).join('');
+
+      if (selectedVal && !list.includes(selectedVal)) {
+        html += `<option value="${selectedVal}">${selectedVal}</option>`;
+      }
+
+      classSelect.innerHTML = html;
+      classSelect.value = selectedVal || '';
+    }
+
+    function downloadCsvTemplate() {
+      const sampleCsv = 
+`doc_type,classification,category,doc_number,series,title,subject_matter,author,introduced_by,motioned_by,seconded_by,status,date_enacted,code,sponsored_by,date_indorsed,remarks
+Ordinance,SPECIAL,Transportation,Mun. Ord. No. 2026-010,2026,An Ordinance Regulating Tricycle Franchising Operations in Sablayan,Tricycle Franchise Guidelines,Hon. Jeremy Harris G. Camba,Hon. Jeremy Harris G. Camba,Hon. Manuel P. Tadeo,Hon. Robert Z. Dawates,Approved,2026-08-20,TRN-2026-10,Committee on Transportation,2026-08-25,Enacted on 3rd Reading`;
+
+      const blob = new Blob([sampleCsv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'Sablayan_SB_Access_Import_Template.csv';
+      link.click();
+    }
+
+    function processCsvImport() {
+      const fileInput = document.getElementById('csvFileInput');
+      const progressBox = document.getElementById('csvProgress');
+      const importBtn = document.getElementById('startImportBtn');
+
+      if (!fileInput.files.length) {
+        alert('Pumili muna ng CSV file.');
+        return;
+      }
+
+      importBtn.disabled = true;
+      progressBox.classList.remove('hidden');
+      progressBox.innerText = 'Binabasa ang CSV file...';
+
+      Papa.parse(fileInput.files[0], {
+        header: true,
+        skipEmptyLines: true,
+        complete: async function(results) {
+          const rows = results.data.map(r => ({
+            doc_type: r.doc_type ? r.doc_type.trim() : 'Resolution',
+            classification: r.classification ? r.classification.trim() : null,
+            category: r.category ? r.category.trim() : null,
+            doc_number: r.doc_number ? r.doc_number.trim() : 'Unnumbered',
+            series: r.series && !isNaN(parseInt(r.series)) ? parseInt(r.series) : null,
+            title: r.title ? r.title.trim() : 'Untitled Measure',
+            subject_matter: r.subject_matter ? r.subject_matter.trim() : null,
+            author: r.author ? r.author.trim() : null,
+            introduced_by: r.introduced_by ? r.introduced_by.trim() : null,
+            motioned_by: r.motioned_by ? r.motioned_by.trim() : null,
+            seconded_by: r.seconded_by ? r.seconded_by.trim() : null,
+            status: r.status ? r.status.trim() : 'Approved',
+            date_enacted: r.date_enacted && r.date_enacted.trim() !== '' ? r.date_enacted.trim() : null,
+            code: r.code ? r.code.trim() : null,
+            sponsored_by: r.sponsored_by ? r.sponsored_by.trim() : null,
+            date_indorsed: r.date_indorsed ? r.date_indorsed.trim() : null,
+            remarks: r.remarks ? r.remarks.trim() : null
+          }));
+
+          const batchSize = 500;
+          let importedCount = 0;
+
+          for (let i = 0; i < rows.length; i += batchSize) {
+            const batch = rows.slice(i, i + batchSize);
+            progressBox.innerText = `Nag-a-upload: ${importedCount} / ${rows.length} records...`;
+
+            const { error } = await db.from('legislative_records').insert(batch);
+            if (error) {
+              progressBox.innerText = `Error sa batch ${i}: ${error.message}`;
+              importBtn.disabled = false;
+              return;
+            }
+            importedCount += batch.length;
+          }
+
+          progressBox.innerText = `✓ Tagumpay! Na-import na ang ${importedCount} records sa database.`;
+          importBtn.disabled = false;
+          fileInput.value = '';
+          fetchRecords();
+        }
+      });
+    }
+
+    function openAddModal() {
+      document.getElementById('recordForm').reset();
+      document.getElementById('record_id').value = '';
+      document.getElementById('existing_pdf_url').value = '';
+      document.getElementById('currentPdfNote').classList.add('hidden');
+      updateClassificationOptions();
+      document.getElementById('modalTitle').innerText = 'Encode Legislative Measure';
+      document.getElementById('saveBtn').innerText = 'Save Measure';
+      showModal();
+    }
+
+    function openEditModal(id) {
+      const rec = allRecords.find(r => r.id === id);
+      if (!rec) return;
+
+      document.getElementById('record_id').value = rec.id;
+      const isOrd = (rec.doc_type || '').trim().toLowerCase() === 'ordinance';
+      document.getElementById('doc_type').value = isOrd ? 'Ordinance' : 'Resolution';
+      updateClassificationOptions(rec.classification || '');
+      document.getElementById('doc_number').value = rec.doc_number;
+      document.getElementById('series').value = rec.series || '';
+      document.getElementById('code').value = rec.code || '';
+      document.getElementById('category').value = rec.category || '';
+      document.getElementById('title').value = rec.title;
+      document.getElementById('subject_matter').value = rec.subject_matter || '';
+      document.getElementById('author').value = rec.author || '';
+      document.getElementById('introduced_by').value = rec.introduced_by || '';
+      document.getElementById('motioned_by').value = rec.motioned_by || '';
+      document.getElementById('seconded_by').value = rec.seconded_by || '';
+      document.getElementById('sponsored_by').value = rec.sponsored_by || '';
+      document.getElementById('committee').value = rec.committee || '';
+      document.getElementById('status').value = rec.status;
+      document.getElementById('date_enacted').value = rec.date_enacted || '';
+      document.getElementById('date_indorsed').value = rec.date_indorsed || '';
+      document.getElementById('remarks').value = rec.remarks || '';
+      document.getElementById('existing_pdf_url').value = rec.pdf_url || '';
+      document.getElementById('pdf_file').value = '';
+
+      const pdfNote = document.getElementById('currentPdfNote');
+      if (rec.pdf_url) {
+        pdfNote.innerText = '✓ May naka-attach nang PDF. Mag-upload lang kung papalitan.';
+        pdfNote.classList.remove('hidden');
+      } else {
+        pdfNote.classList.add('hidden');
+      }
+
+      document.getElementById('modalTitle').innerText = 'Edit Legislative Measure';
+      document.getElementById('saveBtn').innerText = 'Update Measure';
+      showModal();
+    }
+
+    async function saveRecord(e) {
+      e.preventDefault();
+      const saveBtn = document.getElementById('saveBtn');
+      saveBtn.disabled = true;
+      saveBtn.innerText = 'Saving...';
+
+      const recordId = document.getElementById('record_id').value;
+      let pdfUrl = document.getElementById('existing_pdf_url').value || null;
+      const fileInput = document.getElementById('pdf_file');
+
+      if (fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        const cleanFileName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+
+        const { error: uploadError } = await db.storage
+          .from('legislative-pdfs')
+          .upload(cleanFileName, file);
+
+        if (uploadError) {
+          alert('PDF Upload Error: ' + uploadError.message);
+          saveBtn.disabled = false;
+          saveBtn.innerText = recordId ? 'Update Measure' : 'Save Measure';
+          return;
+        }
+
+        const { data: urlData } = db.storage
+          .from('legislative-pdfs')
+          .getPublicUrl(cleanFileName);
+        
+        pdfUrl = urlData.publicUrl;
+      }
+
+      const seriesVal = document.getElementById('series').value;
+      const payload = {
+        doc_type: document.getElementById('doc_type').value,
+        doc_number: document.getElementById('doc_number').value,
+        series: seriesVal ? parseInt(seriesVal) : null,
+        code: document.getElementById('code').value || null,
+        classification: document.getElementById('classification').value || null,
+        category: document.getElementById('category').value || null,
+        title: document.getElementById('title').value,
+        subject_matter: document.getElementById('subject_matter').value || null,
+        author: document.getElementById('author').value || null,
+        introduced_by: document.getElementById('introduced_by').value || null,
+        motioned_by: document.getElementById('motioned_by').value || null,
+        seconded_by: document.getElementById('seconded_by').value || null,
+        sponsored_by: document.getElementById('sponsored_by').value || null,
+        committee: document.getElementById('committee').value || null,
+        status: document.getElementById('status').value,
+        date_enacted: document.getElementById('date_enacted').value || null,
+        date_indorsed: document.getElementById('date_indorsed').value || null,
+        remarks: document.getElementById('remarks').value || null,
+        pdf_url: pdfUrl
+      };
+
+      let error;
+      if (recordId) {
+        ({ error } = await db.from('legislative_records').update(payload).eq('id', recordId));
+      } else {
+        ({ error } = await db.from('legislative_records').insert([payload]));
+      }
+
+      saveBtn.disabled = false;
+      if (error) {
+        alert('Error saving record: ' + error.message);
+        saveBtn.innerText = recordId ? 'Update Measure' : 'Save Measure';
+      } else {
+        closeModal();
+        fetchRecords();
+      }
+    }
+
+    async function deleteRecord(id, docNumber) {
+      if (!confirm(`Sigurado ka bang gusto mong burahin ang "${docNumber}"?`)) return;
+      const { error } = await db.from('legislative_records').delete().eq('id', id);
+      if (error) alert('Error deleting record: ' + error.message);
+      else fetchRecords();
+    }
+
+    function openCsvModal() { document.getElementById('csvProgress').classList.add('hidden'); document.getElementById('csvModal').classList.replace('hidden', 'flex'); }
+    function closeCsvModal() { document.getElementById('csvModal').classList.replace('flex', 'hidden'); }
+    function openLoginModal() { document.getElementById('loginModal').classList.replace('hidden', 'flex'); }
+    function closeLoginModal() { document.getElementById('loginModal').classList.replace('flex', 'hidden'); }
+    function showModal() { document.getElementById('recordModal').classList.replace('hidden', 'flex'); }
+    function closeModal() { document.getElementById('recordModal').classList.replace('flex', 'hidden'); }
+    function openTourismModal() { document.getElementById('tourismModal').classList.replace('hidden', 'flex'); }
+    function closeTourismModal() { document.getElementById('tourismModal').classList.replace('flex', 'hidden'); }
+
+    // =========================================================
+    // LEGISLATIVE CALENDAR LOGIC
+    // =========================================================
+    let allCalendarEvents = [];
+    let calYear = 2026;
+    let calMonth = 10;
+    let selectedEventId = null;
+
+    async function fetchCalendarEvents() {
+      const { data, error } = await db
+        .from('sb_calendar')
+        .select('*')
+        .order('start_date', { ascending: true });
+
+      if (!error && data) {
+        allCalendarEvents = data;
+        if (data.length > 0 && !selectedEventId) {
+          selectedEventId = data[0].id;
+        }
+        renderCalendar();
+      }
+    }
+
+    function changeCalMonth(delta) {
+      calMonth += delta;
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      renderCalendar();
+    }
+
+    function setCalendarMode(mode) {
+      const isMonth = mode === 'month';
+      document.getElementById('calendarMonthGrid').classList.toggle('hidden', !isMonth);
+      document.getElementById('calendarCompactList').classList.toggle('hidden', isMonth);
+
+      document.getElementById('calModeMonthBtn').className = isMonth
+        ? 'py-2 rounded-full bg-[#0d3562] text-white shadow-sm transition'
+        : 'py-2 rounded-full text-[#0d3562] hover:bg-white/60 transition';
+      document.getElementById('calModeListBtn').className = !isMonth
+        ? 'py-2 rounded-full bg-[#0d3562] text-white shadow-sm transition'
+        : 'py-2 rounded-full text-[#0d3562] hover:bg-white/60 transition';
+    }
+
+    function renderCalendar() {
+      const daysContainer = document.getElementById('calDaysContainer');
+      if (!daysContainer) return;
+
+      const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      document.getElementById('calMonthLabel').innerText = `${monthNames[calMonth]} ${calYear}`;
+
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+      let html = '';
+      for (let i = 0; i < firstDay; i++) {
+        html += `<div class="h-10 border-r border-b border-slate-200 bg-slate-50/50"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const dayEvents = allCalendarEvents.filter(ev => {
+          const end = ev.end_date || ev.start_date;
+          return dateStr >= ev.start_date && dateStr <= end;
+        });
+
+        let badgeClass = 'text-slate-700 hover:bg-slate-100';
+        if (dayEvents.length > 0) {
+          const ev = dayEvents[0];
+          if (ev.end_date && ev.end_date !== ev.start_date) {
+            badgeClass = 'bg-blue-100 text-[#0d3562] font-extrabold';
+          } else if (ev.category === 'Regular Sessions') {
+            badgeClass = 'bg-[#0d3562] text-white rounded-full font-extrabold shadow-sm';
+          } else if (ev.category === 'Committee Meetings') {
+            badgeClass = 'bg-amber-400 text-[#0d3562] rounded-full font-extrabold shadow-sm';
+          } else {
+            badgeClass = 'bg-[#0d3562] text-white rounded-full font-extrabold shadow-sm';
+          }
+        }
+
+        html += `
+          <div onclick="filterEventsByDate('${dateStr}')" class="h-10 border-r border-b border-slate-200 flex items-center justify-center cursor-pointer transition">
+            <span class="w-7 h-7 flex items-center justify-center ${badgeClass}">${d}</span>
+          </div>`;
+      }
+
+      const totalCells = firstDay + daysInMonth;
+      const trailing = (7 - (totalCells % 7)) % 7;
+      for (let i = 0; i < trailing; i++) {
+        html += `<div class="h-10 border-r border-b border-slate-200 bg-slate-50/50"></div>`;
+      }
+
+      daysContainer.innerHTML = html;
+      showAllMonthEvents();
+    }
+
+    function showAllMonthEvents() {
+      const monthPrefix = `${calYear}-${String(calMonth + 1).padStart(2, '0')}`;
+      const monthEvents = allCalendarEvents.filter(ev => ev.start_date.startsWith(monthPrefix));
+      document.getElementById('upcomingEventsHeader').innerText = 'Upcoming Events';
+      renderUpcomingEventsList(monthEvents.length ? monthEvents : allCalendarEvents);
+
+      const compact = document.getElementById('calendarCompactList');
+      if (compact) {
+        compact.innerHTML = (monthEvents.length ? monthEvents : allCalendarEvents).map(ev => `
+          <div onclick="selectCalendarEvent(${ev.id})" class="p-2.5 rounded-lg border border-slate-200 hover:bg-blue-50 cursor-pointer">
+            <div class="text-[11px] font-bold text-[#0d3562]">${ev.start_date}</div>
+            <div class="text-xs font-semibold text-slate-800">${ev.title}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function filterEventsByDate(dateStr) {
+      const matches = allCalendarEvents.filter(ev => {
+        const end = ev.end_date || ev.start_date;
+        return dateStr >= ev.start_date && dateStr <= end;
+      });
+      if (matches.length > 0) {
+        document.getElementById('upcomingEventsHeader').innerText = `Events on ${dateStr}`;
+        renderUpcomingEventsList(matches);
+        selectCalendarEvent(matches[0].id);
+      }
+    }
+
+    function renderUpcomingEventsList(events) {
+      const listBox = document.getElementById('upcomingEventsList');
+      if (!listBox) return;
+
+      if (events.length === 0) {
+        listBox.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">No scheduled events for this month.</p>`;
+        return;
+      }
+
+      const shortMonths = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+      const shortDays = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+      listBox.innerHTML = events.map(ev => {
+        const sDate = new Date(ev.start_date + 'T00:00:00');
+        const mLabel = shortMonths[sDate.getMonth()];
+        let dayNumLabel = String(sDate.getDate());
+        let dayNameLabel = shortDays[sDate.getDay()];
+
+        if (ev.end_date && ev.end_date !== ev.start_date) {
+          const eDate = new Date(ev.end_date + 'T00:00:00');
+          dayNumLabel = `${sDate.getDate()}–${eDate.getDate()}`;
+          dayNameLabel = `${shortDays[sDate.getDay()]}–${shortDays[eDate.getDay()]}`;
+        }
+
+        const pillStyle = ev.category === 'Regular Sessions'
+          ? 'bg-blue-100 text-[#0d3562]'
+          : ev.category === 'Committee Meetings'
+          ? 'bg-amber-100 text-amber-900'
+          : 'bg-sky-100 text-sky-900';
+
+        const isSelected = ev.id === selectedEventId;
+
+        return `
+          <div onclick="selectCalendarEvent(${ev.id})" 
+               class="cursor-pointer p-3.5 rounded-xl border ${isSelected ? 'border-[#0d3562] bg-blue-50/40 ring-1 ring-[#0d3562]' : 'border-slate-200 hover:border-blue-300 hover:bg-slate-50'} flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition">
+            <div class="flex items-start gap-4">
+              <div class="w-16 shrink-0 bg-blue-50 border border-blue-100 rounded-xl py-2 text-center">
+                <div class="text-[10px] font-extrabold text-[#0d3562] tracking-wider">${mLabel}</div>
+                <div class="text-lg font-black text-[#0d3562] leading-tight">${dayNumLabel}</div>
+                <div class="text-[10px] font-semibold text-slate-500">${dayNameLabel}</div>
+              </div>
+
+              <div class="border-l-2 border-amber-400 pl-3.5">
+                <h4 class="text-sm sm:text-base font-extrabold text-[#0d3562]">${ev.title}</h4>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 mt-1">
+                  <span>🕒 ${ev.time_str}</span>
+                  <span>📍 ${ev.location}</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">${ev.short_desc || ''}</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+              <span class="px-3 py-1 rounded-full text-[11px] font-bold ${pillStyle}">
+                ${ev.category}
+              </span>
+              ${isAdmin ? `<button onclick="event.stopPropagation(); deleteCalendarEvent(${ev.id})" class="text-red-500 hover:text-red-700 text-xs font-bold px-1.5">✕</button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+
+      if (selectedEventId) selectCalendarEvent(selectedEventId, false);
+    }
+
+    function selectCalendarEvent(id) {
+      selectedEventId = id;
+      const ev = allCalendarEvents.find(e => e.id === id);
+      const box = document.getElementById('eventDetailsBox');
+      if (!ev || !box) return;
+
+      const fullMonths = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      const sDate = new Date(ev.start_date + 'T00:00:00');
+      let formattedDate = `${fullMonths[sDate.getMonth()]} ${sDate.getDate()}, ${sDate.getFullYear()}`;
+      if (ev.end_date && ev.end_date !== ev.start_date) {
+        const eDate = new Date(ev.end_date + 'T00:00:00');
+        formattedDate = `${fullMonths[sDate.getMonth()]} ${sDate.getDate()}–${eDate.getDate()}, ${sDate.getFullYear()}`;
+      }
+
+      box.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+          <div class="md:col-span-4">
+            <img src="${ev.image_url || 'https://images.unsplash.com/photo-1577415124269-fc1140a69e91?auto=format&fit=crop&w=700&q=80'}" 
+                 alt="${ev.title}" 
+                 class="w-full h-32 object-cover rounded-xl border border-slate-200 shadow-sm" />
+          </div>
+          <div class="md:col-span-4 space-y-1">
+            <h4 class="text-base font-extrabold text-[#0d3562]">${ev.title}</h4>
+            <p class="text-xs text-slate-600 font-medium">📅 ${formattedDate}</p>
+            <p class="text-xs text-slate-600 font-medium">🕒 ${ev.time_str}</p>
+            <p class="text-xs text-slate-600 font-medium">📍 ${ev.location}</p>
+          </div>
+          <div class="md:col-span-4 border-t md:border-t-0 md:border-l-2 border-amber-400 pt-3 md:pt-0 md:pl-4 text-xs text-slate-600 leading-relaxed">
+            ${ev.full_details || ev.short_desc || ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function openEventModal() { document.getElementById('eventForm').reset(); document.getElementById('eventModal').classList.replace('hidden', 'flex'); }
+    function closeEventModal() { document.getElementById('eventModal').classList.replace('flex', 'hidden'); }
+
+    async function saveCalendarEvent(e) {
+      e.preventDefault();
+      const btn = document.getElementById('saveEventBtn');
+      btn.disabled = true;
+      btn.innerText = 'Saving...';
+
+      const payload = {
+        title: document.getElementById('ev_title').value,
+        category: document.getElementById('ev_category').value,
+        start_date: document.getElementById('ev_start').value,
+        end_date: document.getElementById('ev_end').value || null,
+        time_str: document.getElementById('ev_time').value,
+        location: document.getElementById('ev_location').value,
+        short_desc: document.getElementById('ev_short').value,
+        full_details: document.getElementById('ev_details').value || null
+      };
+
+      const { error } = await db.from('sb_calendar').insert([payload]);
+      btn.disabled = false;
+      btn.innerText = 'Save Schedule';
+
+      if (error) {
+        alert('Error saving schedule: ' + error.message);
+      } else {
+        closeEventModal();
+        fetchCalendarEvents();
+      }
+    }
+
+    async function deleteCalendarEvent(id) {
+      if (!confirm('Burahin ang schedule na ito?')) return;
+      const { error } = await db.from('sb_calendar').delete().eq('id', id);
+      if (!error) fetchCalendarEvents();
+    }
+
+    // Initialize All Data
+    checkAuthStatus();
+    fetchRecords();
+    fetchNewsfeed();
+    fetchOfficials();
+    fetchCommittees();
+    fetchCalendarEvents();
+    fetchPortalSettings();
+  </script>
+</body>
+</html>
