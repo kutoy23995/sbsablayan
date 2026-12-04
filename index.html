@@ -17,49 +17,58 @@
 </head>
 <body class="bg-[#f4f7fb] text-slate-800 font-sans antialiased flex flex-col min-h-screen">
 
-<!-- WEBSITE MAINTENANCE OVERLAY (ON/OFF VIA IS_MAINTENANCE_MODE BELOW) -->
-  <div id="maintenanceOverlay" class="fixed inset-0 bg-[#082240] text-white z-[9999] hidden flex-col items-center justify-center p-6 text-center">
-    <div class="max-w-md w-full bg-[#0d3562] border-2 border-amber-400 rounded-2xl p-8 shadow-2xl space-y-4">
-      <div class="flex items-center justify-center gap-3 mb-2">
-        <img src="https://khpwuztfmfcvlygrrzey.supabase.co/storage/v1/object/public/legislative-pdfs/seals/lgu-seal.jpg"
-             alt="Municipality of Sablayan Seal"
-             onerror="this.style.display='none'"
-             class="w-14 h-14 rounded-full object-contain bg-white p-0.5 shadow" />
-        <img src="https://khpwuztfmfcvlygrrzey.supabase.co/storage/v1/object/public/legislative-pdfs/seals/sb-seal.jpg"
-             alt="Sangguniang Bayan Seal"
-             onerror="this.style.display='none'"
-             class="w-14 h-14 rounded-full object-contain bg-white p-0.5 shadow" />
-      </div>
-      <div class="inline-block bg-amber-400/20 text-amber-300 border border-amber-400/40 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider">
-        System Advisory
-      </div>
-      <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">Website Under Maintenance</h1>
-      <p class="text-blue-100 text-xs sm:text-sm leading-relaxed">
-        Ang online portal ng <strong>Sangguniang Bayan of Sablayan</strong> ay kasalukuyang binubuo at sumasailalim sa database setup. Mangyaring bumalik makalipas ang ilang sandali para sa aming opisyal na paglulunsad.
-      </p>
-      <div class="text-[11px] text-blue-300 border-t border-blue-800/80 pt-4">
-        Office of the Secretary to the Sangguniang Bayan • Sablayan, Occidental Mindoro
-      </div>
+<!-- WEBSITE MAINTENANCE OVERLAY (PROTECTED BY SUPABASE ADMIN LOGIN) -->
+<div id="maintenanceOverlay" class="fixed inset-0 bg-[#082240] text-white z-[9990] hidden flex-col items-center justify-center p-6 text-center">
+  <div class="max-w-md w-full bg-[#0d3562] border-2 border-amber-400 rounded-2xl p-8 shadow-2xl space-y-4">
+    <div class="flex items-center justify-center gap-3 mb-2">
+      <img src="https://khpwuztfmfcvlygrrzey.supabase.co/storage/v1/object/public/legislative-pdfs/seals/lgu-seal.jpg"
+           alt="Municipality of Sablayan Seal"
+           onerror="this.style.display='none'"
+           class="w-14 h-14 rounded-full object-contain bg-white p-0.5 shadow" />
+      <img src="https://khpwuztfmfcvlygrrzey.supabase.co/storage/v1/object/public/legislative-pdfs/seals/sb-seal.jpg"
+           alt="Sangguniang Bayan Seal"
+           onerror="this.style.display='none'"
+           class="w-14 h-14 rounded-full object-contain bg-white p-0.5 shadow" />
+    </div>
+    <div class="inline-block bg-amber-400/20 text-amber-300 border border-amber-400/40 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider">
+      System Advisory
+    </div>
+    <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">Website Under Maintenance</h1>
+    <p class="text-blue-100 text-xs sm:text-sm leading-relaxed">
+      Ang opisyal na portal ng <strong>Sangguniang Bayan of Sablayan</strong> ay kasalukuyang sumasailalim sa system update at database maintenance. Mangyaring bumalik makalipas ang ilang sandali.
+    </p>
+    <div class="text-[11px] text-blue-300 border-t border-blue-800/80 pt-4 flex flex-col items-center gap-2">
+      <span>Office of the Secretary to the Sangguniang Bayan • Sablayan, Occidental Mindoro</span>
+      <button onclick="openLoginModal()" class="text-[11px] text-blue-300/60 hover:text-amber-300 underline transition">
+        🔒 Secretariat Admin Access
+      </button>
     </div>
   </div>
+</div>
 
-  <script>
-    // === MAINTENANCE MODE SWITCH ===
-    // Palitan ng true para i-on ang maintenance screen, false para ibalik sa normal
-    const IS_MAINTENANCE_MODE = true;
+<script>
+  // === MAINTENANCE MODE SWITCH ===
+  const IS_MAINTENANCE_MODE = false;
 
-    (function checkMaintenanceMode() {
-      const urlParams = new URLSearchParams(window.location.search);
-      const isBypass = urlParams.get('admin') === 'true';
-      const overlay = document.getElementById('maintenanceOverlay');
+  function updateMaintenanceOverlay(isLoggedInAdmin) {
+    const overlay = document.getElementById('maintenanceOverlay');
+    if (!overlay) return;
 
-      if (IS_MAINTENANCE_MODE && !isBypass && overlay) {
-        overlay.classList.remove('hidden');
-        overlay.classList.add('flex');
-        document.body.style.overflow = 'hidden';
-      }
-    })();
-  </script>
+    if (IS_MAINTENANCE_MODE && !isLoggedInAdmin) {
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    } else {
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    updateMaintenanceOverlay(false);
+  });
+</script>
 
   <!-- TOP UTILITY BAR (ADMIN ACCESS) -->
   <div class="bg-[#082240] text-blue-100 text-xs py-1.5 px-4 sm:px-6 border-b border-blue-900">
