@@ -1525,20 +1525,22 @@
       });
 
       btn.disabled = false;
-      btn.innerText = 'Sign In';
+  btn.innerText = 'Sign In';
 
-      if (error) {
-        errBox.innerText = 'Mali ang email o password.';
-        errBox.classList.remove('hidden');
-      } else {
-        document.getElementById('loginForm').reset();
-        closeLoginModal();
-      }
-    }
+  if (error) {
+    errBox.innerText = 'Mali ang email o password.';
+    errBox.classList.remove('hidden');
+  } else {
+    document.getElementById('loginForm').reset();
+    closeLoginModal();
+    updateMaintenanceOverlay(true);
+  }
+}
 
-    async function logoutAdmin() {
-      await db.auth.signOut();
-    }
+async function logoutAdmin() {
+  await db.auth.signOut();
+  updateMaintenanceOverlay(false);
+}
 
     // =========================================================
     // FACEBOOK NEWSFEED AUTO-SLIDER LOGIC
